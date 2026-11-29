@@ -2217,7 +2217,7 @@ const CONTACT_API="https://script.google.com/macros/s/AKfycbwvVVB1-rTMOs7ZfICmjh
   const RELEASES=[
     {v:'v34',d:'2026/11/23',t:'당겨서 새로고침',
       f:['화면 맨 위에서 아래로 당겼다 놓으면 앱이 최신 화면으로 새로고침됩니다'],
-      i:['새 업데이트가 올라오면 앱을 다시 열 때 자동으로 최신 화면이 뜹니다','날짜가 바뀐 뒤 처음 앱을 열면 자동으로 새로고침됩니다 (로그인·출석 기록은 그대로)'],x:[]},
+      i:['새 업데이트가 올라오면 앱을 다시 열 때 자동으로 최신 화면이 뜹니다','날짜가 바뀐 뒤 처음 앱을 열면 자동으로 새로고침됩니다 (로그인·출석 기록은 그대로)','12월에는 주일에도 홈의 오늘의 성경 읽기(신약)가 이어집니다'],x:[]},
     {v:'v33',d:'2026/10/21',t:'로그인 · 자동 출석',
       f:['화면 위 오른쪽 동그라미 버튼으로 로그인할 수 있습니다 (학생은 이름과 숫자 4자리, 선생님은 교사앱 계정)','로그인한 계정은 앱을 열기만 해도 그날 출석 도장이 자동으로 찍힙니다','출석 도장이 서버에도 저장돼서, 앱을 지우거나 폰을 바꿔도 다시 로그인하면 돌아옵니다'],
       i:['로그인하면 도장깨기 이름도 로그인한 이름으로 자동으로 맞춰집니다','로그인하면 컴패션 답장과 사역 신청의 이름 칸이 자동으로 채워집니다','로그인하고 쓴 컴패션 답장은 비밀번호 없이 고치거나 지울 수 있습니다','사역 신청에서 로그인하면 내 신청 내역이 맨 위에 보이고, 로그인한 이름으로 신청됩니다','선생님으로 로그인하면 사역 신청에서 학생 이름을 골라 대신 신청할 수 있습니다 (대리 신청으로 기록)'],x:[]},
@@ -2329,15 +2329,19 @@ const CONTACT_API="https://script.google.com/macros/s/AKfycbwvVVB1-rTMOs7ZfICmjh
 
 /* ===== 홈 NOTICE 카드 (주요 일정 + 오늘의 성경 읽기) ===== */
 (function(){
-  /* --- 성경 읽기: 평일=신약 순차 1장, 토=창세기 순차 1장, 주일=없음 --- */
+  /* --- 성경 읽기: 평일=신약 순차 1장, 토=창세기 순차 1장, 주일=없음(NT_SUN_MONTHS 달만 주일도 신약을 이어 읽음) --- */
   var NT=[['마태복음',28],['마가복음',16],['누가복음',24],['요한복음',21],['사도행전',28],['로마서',16],['고린도전서',16],['고린도후서',13],['갈라디아서',6],['에베소서',6],['빌립보서',4],['골로새서',4],['데살로니가전서',5],['데살로니가후서',3],['디모데전서',6],['디모데후서',4],['디도서',3],['빌레몬서',1],['히브리서',13],['야고보서',5],['베드로전서',5],['베드로후서',3],['요한일서',5],['요한이서',1],['요한삼서',1],['유다서',1],['요한계시록',22]];
   var NT_TOTAL=260, GEN_TOTAL=50;
   /* ▼ 시작점(기준일) — 한 바퀴 돌고 다시 지정할 때 이 4줄만 고치면 됩니다 */
   var WD_ANCHOR=new Date(2026,8,14), WD_ANCHOR_N=181;  /* 2026-09-14(월) = 골로새서 3장 = 신약 통산 181장 */
   var SA_ANCHOR=new Date(2026,8,19), SA_ANCHOR_N=35;   /* 2026-09-19(토) = 창세기 35장 */
+  /* ▼ 주일에도 신약을 이어 읽는 달('YYYY-MM') — 그 달 주일이 진도에 들어가 뒤 평일도 하루씩 밀림(11/29 부장님 결정: 2026년 12월만).
+     1월에 새로 시작하면 위 WD_ANCHOR(새 시작일)·WD_ANCHOR_N(신약 통산 장, 마태 1장=1)만 바꾸면 됨 */
+  var NT_SUN_MONTHS=['2026-12'];
   function d0(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate());}
   function isSat(d){return d.getDay()===6;}
   function isWd(d){var w=d.getDay();return w>=1&&w<=5;}
+  function isNt(d){ if(isWd(d)) return true; if(d.getDay()!==0) return false; var m=d.getMonth()+1; return NT_SUN_MONTHS.indexOf(d.getFullYear()+'-'+(m<10?'0':'')+m)>=0; }   /* 신약 읽는 날 */
   /* 기준일 다음날 ~ 대상일 사이의 해당 요일 수(대상일 포함). 과거면 음수 */
   function step(anchor,target,pred){
     var s=d0(anchor), e=d0(target), c=new Date(s), n=0, g=0;
@@ -2349,8 +2353,8 @@ const CONTACT_API="https://script.google.com/macros/s/AKfycbwvVVB1-rTMOs7ZfICmjh
   function ntRef(n){ var r=wrap(n,NT_TOTAL); for(var k=0;k<NT.length;k++){ if(r<=NT[k][1]) return NT[k][0]+' '+r+'장'; r-=NT[k][1]; } return ''; }
   function bibleFor(d){
     if(isSat(d)) return '창세기 '+wrap(SA_ANCHOR_N+step(SA_ANCHOR,d,isSat),GEN_TOTAL)+'장';
-    if(isWd(d))  return ntRef(WD_ANCHOR_N+step(WD_ANCHOR,d,isWd));
-    return '';   /* 주일 */
+    if(isNt(d))  return ntRef(WD_ANCHOR_N+step(WD_ANCHOR,d,isNt));
+    return '';   /* 주일(NT_SUN_MONTHS 외) */
   }
   window.__bibleFor=bibleFor;
 
