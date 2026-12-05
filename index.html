@@ -711,6 +711,10 @@
   #rulePdf .hkPdfPages{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#4a3a30;padding:8px 8px calc(16px + env(safe-area-inset-bottom))}
   #rulePdf .hkPdfPages img{width:100%;height:auto;display:block;margin:0 auto 8px;background:#fff;border-radius:2px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
   #rulePdf .hkPdfPages.zoom img{width:180%}
+  .feat .meta{flex:1;min-width:0}
+  .gtBtn{flex:none;align-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:64px;padding:8px 4px;border-radius:12px;background:#eef4ff;border:1px solid #d4e3fd;color:#1a73e8;text-decoration:none;font-size:10.5px;font-weight:700;line-height:1.25;text-align:center;-webkit-tap-highlight-color:transparent}
+  .gtBtn i{font-size:22px}
+  .gtBtn:active{transform:scale(.94)}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
 </head>
@@ -782,6 +786,8 @@
       <div class="feat" onclick="go('pod')" style="margin-top:14px">
         <div class="thumb"><i class="ti ti-microphone-2"></i></div>
         <div class="meta"><div class="k">설교 팟캐스트</div><div class="ti2">강유석 전도사의 파워메시지</div><div class="d">최신 설교 말씀 · 앱에서 바로 듣기</div></div>
+        <a class="gtBtn" id="gtBtn" href="https://play.google.com/store/apps/details?id=com.google.android.apps.translate" target="_blank" rel="noopener" onclick="event.stopPropagation()" aria-label="구글 번역 앱 받기"><i class="ti ti-language"></i>구글 번역<br>앱 받기</a>
+        <script>(function(){var u=navigator.userAgent||"";if(/iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)){document.getElementById("gtBtn").href="https://apps.apple.com/app/id414706506";}})();</script>
       </div>
       <div class="feat" onclick="go('vid')">
         <div class="thumb"><i class="ti ti-brand-youtube"></i></div>
@@ -2311,6 +2317,9 @@ const CONTACT_API="https://script.google.com/macros/s/AKfycbwvVVB1-rTMOs7ZfICmjh
    헤더의 버전 칩은 맨 앞 항목에서 자동으로 가져온다. */
 (function(){
   const RELEASES=[
+    {v:'v36',d:'2026/12/05',t:'구글 번역 앱 바로 받기',
+      f:['홈의 설교 팟캐스트 카드 오른쪽 버튼으로 구글 번역 앱을 바로 받을 수 있습니다 (아이폰은 앱스토어, 안드로이드는 구글 플레이)'],
+      i:[],x:[]},
     {v:'v35',d:'2026/12/02',t:'중고등부 회칙 개정안',
       f:['홈에서 중고등부 회칙 개정안을 볼 수 있습니다','12월 13일 임시총회에서 의결할 개정안의 바뀐 조항을 앱 안에서 비교해 볼 수 있습니다','회칙 전문과 대비표 PDF를 받을 수 있습니다'],
       i:[],x:[]},
