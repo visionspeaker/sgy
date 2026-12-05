@@ -1548,8 +1548,13 @@ function afterActivate(s){
     window.__firstNav=false;
   }catch(e){}
 }
-window.__ruleOpen=false;
+/* 회칙 공개 여부는 서버(dn_hk_gate)에서 늦게 오므로 마지막 값을 기억해 두고,
+   새로고침 직후 #rule로 들어왔는데 아직 모르면 홈에 잠시 두었다가 확인되면 다시 연다 */
+window.__ruleOpen=(function(){ try{ return localStorage.getItem('sgy_hk_open')==='1'; }catch(e){ return false; } })();
 window.__ruleRk=false;
+window.__ruleGateUnknown=true;
+window.__rulePending=false;
+window.__setRuleOpen=function(v){ window.__ruleOpen=!!v; try{ localStorage.setItem('sgy_hk_open',v?'1':'0'); }catch(e){} };
 window.__ruleVisible=function(){ return !!window.__ruleOpen || !!window.__ruleRk; };
 window.__applyRuleGate=function(){
   var on=window.__ruleVisible();
@@ -1561,11 +1566,13 @@ window.__applyRuleGate=function(){
     var pdf=document.getElementById('rulePdf');
     if(pdf) pdf.classList.remove('on');
   }
+  if(on && window.__rulePending){ window.__rulePending=false; var cs=document.querySelector('.screen.on'); if(!cs||cs.id==='s-home') go('rule'); }
+  else if(!window.__ruleGateUnknown) window.__rulePending=false;
   if(window.__renderDeeplinks) window.__renderDeeplinks();
   if(window.__refreshRelease) window.__refreshRelease();
 };
 function go(s,dir){
-  if(s==='rule'&&!(window.__ruleVisible&&window.__ruleVisible())) s='home';
+  if(s==='rule'&&!(window.__ruleVisible&&window.__ruleVisible())){ if(window.__ruleGateUnknown) window.__rulePending=true; s='home'; }
   if(window.__resetSwipe)window.__resetSwipe();
   const active=document.querySelector('.screen.on');
   const curS=active?active.id.replace('s-',''):null;
@@ -2322,7 +2329,7 @@ const CONTACT_API="https://script.google.com/macros/s/AKfycbwvVVB1-rTMOs7ZfICmjh
       i:[],x:[]},
     {v:'v35',d:'2026/12/02',t:'중고등부 회칙 개정안',
       f:['홈에서 중고등부 회칙 개정안을 볼 수 있습니다','12월 13일 임시총회에서 의결할 개정안의 바뀐 조항을 앱 안에서 비교해 볼 수 있습니다','회칙 전문과 대비표 PDF를 받을 수 있습니다'],
-      i:[],x:[]},
+      i:['회칙 개정안 화면에서 아래로 당겨 새로고침해도 홈으로 나가지 않고 그 화면에 그대로 머뭅니다'],x:[]},
     {v:'v34',d:'2026/11/23',t:'당겨서 새로고침',
       f:['화면 맨 위에서 아래로 당겼다 놓으면 앱이 최신 화면으로 새로고침됩니다'],
       i:['새 업데이트가 올라오면 앱을 다시 열 때 자동으로 최신 화면이 뜹니다','날짜가 바뀐 뒤 처음 앱을 열면 자동으로 새로고침됩니다 (로그인·출석 기록은 그대로)','12월에는 주일에도 홈의 오늘의 성경 읽기(신약)가 이어집니다'],x:[]},
@@ -4035,7 +4042,7 @@ if('serviceWorker' in navigator){
   }
   function pad(n){ return (n<10?'0':'')+n; }
   function todayLocal(){ const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
-  function setMe(j){ me={name:j.name,grade:j.grade,role:j.role||'s',days:j.days||[],modes:j.modes||{},rk:!!j.rk}; window.__ruleRk=!!j.rk; if(j.hkOpen===true) window.__ruleOpen=true; if(j.hkOpen===false) window.__ruleOpen=false; if(j.state) off=j.state.now-Date.now(); lsSet(MK,{me:me,off:off}); homeBadge(); if(window.__applyRuleGate) window.__applyRuleGate(); }
+  function setMe(j){ me={name:j.name,grade:j.grade,role:j.role||'s',days:j.days||[],modes:j.modes||{},rk:!!j.rk}; window.__ruleRk=!!j.rk; if(j.hkOpen===true) window.__setRuleOpen(true); if(j.hkOpen===false) window.__setRuleOpen(false); if(j.state) off=j.state.now-Date.now(); lsSet(MK,{me:me,off:off}); homeBadge(); if(window.__applyRuleGate) window.__applyRuleGate(); }
   function onScreen(){ return !!document.querySelector('#s-daniel.on'); }
   /* 교사 호칭 — 전도사님은 전도사님으로 */
   const TITLE={'강유석':'전도사'};
@@ -4394,8 +4401,9 @@ if('serviceWorker' in navigator){
     if(attDue()) attSync();
     try{
       const g=await post({action:'dn_hk_gate'});
-      if(g&&g.ok){ window.__ruleOpen=!!g.open; }
+      if(g&&g.ok){ window.__setRuleOpen(g.open); }
     }catch(e){}
+    window.__ruleGateUnknown=false;
     if(lsGet(AK)) await refresh();
     if(window.__applyRuleGate) window.__applyRuleGate();
   },1500);
