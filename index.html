@@ -746,7 +746,7 @@
       </div>
       <div class="tile tileRow" id="homeRuleTile" style="margin-top:12px;display:none;background:#fbf5f4;border-color:#efd3d0" onclick="go('rule')">
         <div class="ic" style="background:#f4d9d6;color:#b42318;font-size:23px"><i class="ti ti-book-2"></i></div>
-        <div style="flex:1;min-width:0"><div class="nm">중고등부 회칙 개정안</div><div class="ds" id="homeRuleDs">12월 13일 임시총회 의결 예정</div></div>
+        <div style="flex:1;min-width:0"><div class="nm">중고등부 회칙 2차 개정</div><div class="ds" id="homeRuleDs">12월 13일 임시총회 가결</div></div>
         <span id="homeRuleBadge" style="flex:none;background:#b42318;color:#fff;font-size:11.5px;font-weight:800;border-radius:999px;padding:5px 11px"></span>
       </div>
       <div class="tile tileRow" id="homeDnTile" style="margin-top:12px;display:none;background:#f3efff;border-color:#d9cffb" onclick="go('daniel')">
@@ -871,10 +871,10 @@
 
     <section class="screen" id="s-rule">
       <div class="dlBack" onclick="go('home')"><i class="ti ti-arrow-left"></i> 홈</div>
-      <div class="sec-t">중고등부 회칙 개정안</div>
+      <div class="sec-t">중고등부 회칙 2차 개정</div>
       <div class="hkHero">
-        <div class="hkK">개정안</div>
-        <div class="hkT">12월 13일 임시총회에서 의결 예정인 개정안</div>
+        <div class="hkK">2차 개정</div>
+        <div class="hkT">12월 13일 임시총회에서 가결된 개정안</div>
         <div class="hkS">당회 승인을 거쳐 12월 27일부터 시행할 예정이에요</div>
         <div class="hkD" id="hkDday"></div>
       </div>
@@ -1148,7 +1148,7 @@
       <!-- 회칙 개정안: 지금은 홈 카드만 노출. 나중에 아카이브로 옮길 때 이 카드를 보이게 하고 #homeRuleTile을 숨긴다. -->
       <div class="tile tileRow" id="arcRule" onclick="go('rule')" style="display:none">
         <div class="ic" style="background:#f4d9d6;color:#b42318"><i class="ti ti-book-2"></i></div>
-        <div style="flex:1;min-width:0"><div class="nm">중고등부 회칙 개정안</div><div class="ds">12월 13일 임시총회 의결 예정 · 12월 27일 시행 예정</div></div>
+        <div style="flex:1;min-width:0"><div class="nm">중고등부 회칙 2차 개정</div><div class="ds">12월 13일 임시총회 가결 · 12월 27일 시행 예정</div></div>
         <span class="archiveBadge" id="arcRuleBadge" style="background:#f4d9d6;color:#8f2d3a">보관</span>
       </div>
       <div class="tile tileRow" id="arcDaniel" onclick="go('daniel')" style="display:none">
@@ -2672,14 +2672,14 @@ const CONTACT_API="https://script.google.com/macros/s/AKfycbwvVVB1-rTMOs7ZfICmjh
   const groups=[
     ['메인',[['홈','home'],['설교 팟캐스트','pod'],['유튜브 영상','vid'],['더보기','more']]],
     ['여름 수련회',[['여름 수련회','camp'],['수련회 종료 감사 7일 기도','thanks'],['30번 중보기도','pray']]],
-    ['신앙·참여',[['중고등부 회칙 개정안','rule'],['2026 다니엘기도회','daniel'],['사역 신청','ministry'],['컴패션 구제/선교 사역','compassion'],['신급 교육 신청','grade'],['공지사항','notice'],['출석체크 도장깨기','attend'],['입회원서','enroll'],['문의하기','contact']]],
+    ['신앙·참여',[['중고등부 회칙 2차 개정','rule'],['2026 다니엘기도회','daniel'],['사역 신청','ministry'],['컴패션 구제/선교 사역','compassion'],['신급 교육 신청','grade'],['공지사항','notice'],['출석체크 도장깨기','attend'],['입회원서','enroll'],['문의하기','contact']]],
     ['정보·보관',[['연간계획','plan'],['보관함(아카이브)','archive'],['업데이트 기록','release']]],
     ['외부 링크',[['온라인 주보','bulletin'],['오시는 길','map'],['중고등부 유튜브','youtube'],['설교 팟캐스트(팟빵)','podbbang'],['인스타그램','insta'],['중고등부 밴드','band']]]
   ];
   /* 자동 최신화 설정 — 목록에 일부러 넣지 않을 라우트 */
   const SKIP={deeplink:1,survey:1};
   /* 자동 추가될 때 쓸 한글 이름 (없으면 라우트 키를 그대로 표시) */
-  const AUTO_NAMES={backup:'앱 데이터 백업 · 복원',grade:'신급 교육 신청',ministry:'2027 사역 신청',daniel:'2026 다니엘기도회',survey:'2026 여름 수련회 설문',rule:'중고등부 회칙 개정안'};
+  const AUTO_NAMES={backup:'앱 데이터 백업 · 복원',grade:'신급 교육 신청',ministry:'2027 사역 신청',daniel:'2026 다니엘기도회',survey:'2026 여름 수련회 설문',rule:'중고등부 회칙 2차 개정'};
 
   function fallback(text){ try{ const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity=0; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }catch(e){} }
   function makeRow(name,key){
@@ -2749,7 +2749,7 @@ if('serviceWorker' in navigator){
   const HOECHIK = {
   "meet": "2026-12-13",
   "start": "2026-12-27",
-  "status": "12월 13일 임시총회에서 의결 예정인 개정안",
+  "status": "12월 13일 임시총회에서 가결된 개정안",
   "summary": [
     "임원은 매년 12월 마지막 주 정기총회에서 직책별로 뽑아요. 회원 2명 이상의 추천을 받고, 투표수의 과반수를 얻으면 선출돼요.",
     "팬데믹 등으로 정상적인 총회를 열기 어렵거나 임원 후보가 없으면, 전년도 임원을 연임하게 하거나 담당 교역자와 부장 교사가 협의해 자격을 갖춘 회원 중에서 임원을 임명할 수 있어요.",
@@ -3112,14 +3112,14 @@ if('serviceWorker' in navigator){
   ],
   "pdfs": [
     {
-      "title": "회칙 개정안 전문",
-      "ds": "2차 개정본(안) · 임시총회 의결 예정",
-      "href": "hoechik/중고등부_회칙_2차개정안_261213_안.pdf?v=261205"
+      "title": "회칙 2차 개정 전문",
+      "ds": "2차 개정본 · 12월 13일 임시총회 가결",
+      "href": "hoechik/중고등부_회칙_2차개정_261213.pdf?v=261214"
     },
     {
       "title": "신구 조문 대비표",
-      "ds": "바뀐 조항만 모아 본 자료(안)",
-      "href": "hoechik/중고등부_회칙_신구조문대비표_261213_안.pdf?v=261205"
+      "ds": "바뀐 조항만 모아 본 자료",
+      "href": "hoechik/중고등부_회칙_신구조문대비표_261213.pdf?v=261214"
     }
   ],
   "notes": [
@@ -3137,7 +3137,7 @@ if('serviceWorker' in navigator){
     const d=Math.round((b-a)/86400000);
     if(d>0) return 'D-'+d;
     if(d===0) return '오늘';
-    return 'D+'+(-d);
+    return '당회 승인중';
   }
   function esc(s){
     return String(s==null?'':s)
@@ -3205,7 +3205,7 @@ if('serviceWorker' in navigator){
   function pdfPages(p){
     if(p.pages&&p.pages.length) return p.pages;
     const base=String(p.href||'').replace(/\?.*$/,'').replace(/\.pdf$/i,''), n=p.pageCount||4, out=[];
-    for(let i=1;i<=n;i++) out.push(base+'-'+i+'.png?v=261205');
+    for(let i=1;i<=n;i++) out.push(base+'-'+i+'.png?v=261214');
     return out;
   }
   function pdfHTML(){
