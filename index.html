@@ -4743,6 +4743,7 @@ if('serviceWorker' in navigator){
 (function(){
   var _aa=afterActivate;
   afterActivate=function(s){ _aa(s); if(s==='calendar'){ var el=document.getElementById('calRoot'); if(el&&window.__calMount) window.__calMount(el); } };
+  (function(){ var sc=document.getElementById('s-calendar'), el=document.getElementById('calRoot'); if(sc&&el&&sc.classList.contains('on')) window.__calMount(el); })();
 })();
 </script>
 </body>
