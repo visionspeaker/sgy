@@ -4108,6 +4108,8 @@ if('serviceWorker' in navigator){
   function lsSet(k,v){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
   function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   window.__dnUser=function(){ const a=lsGet(AK); return (a&&a.name)||''; };
+  /* 신약 도장판 서버 저장: 토큰은 여기서만 붙임. 토큰이 무효면 로그아웃 처리 */
+  window.__brSync=async function(name,add,del){ const a=lsGet(AK); if(!a||a.name!==name||!a.token) return {ok:false,error:'nologin'}; const r=await post({action:'dn_br',name:a.name,token:a.token,add:add,del:del}); if(r&&!r.ok&&r.error==='auth'){ const b=lsGet(AK); if(b&&b.token===a.token) lost(); } return r||{ok:false}; };
   /* 교사앱과 같은 주소(github.io)라 같은 브라우저면 교사앱 로그인 이름이 보인다 — 아이폰 홈 화면 앱끼리는 저장소가 달라 안 보임 */
   function tName(){ try{ const t=JSON.parse(localStorage.getItem('sgy_teacher_auth_v1')||'null'); return (t&&t.name)||''; }catch(e){ return ''; } }
   function wait(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
@@ -4873,13 +4875,42 @@ button.brTd{cursor:pointer}
   var map={},c=new Date(START),k=0; while(k<TOTAL){ if(c.getDay()%6) map[c.getMonth()+'-'+c.getDate()]=++k; c.setDate(c.getDate()+1); }
   function ch(a,d){ return map[a+'-'+d]||0; }
   function cnt(a,n){ var r=0; for(var i=a;i<a+n;i++) if(done[i]) r++; return r; }
-  /* 기록: 이 폰 localStorage {이름:{통산장:찍은 시각}} — 로그인 전 기록은 ''에 두었다가 로그인하면 그 이름으로 합침 */
-  function all(){ try{ return JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ return {}; } }
-  function put(a){ try{ localStorage.setItem(KEY,JSON.stringify(a)); return true; }catch(e){ return false; } }
-  function load(){ who=(window.__dnUser&&window.__dnUser())||''; var a=all();
-    if(who&&a['']){ a[who]=Object.assign({},a[''],a[who]||{}); delete a['']; put(a); }
+  /* 기록: 이 폰 localStorage {이름:{통산장:찍은 시각}} + 아직 서버에 못 보낸 변경 {이름:{통산장:1 찍음|0 지움}}.
+     로그인 전 기록은 ''에 두었다가 로그인하면 그 이름으로 합침. 로그인한 사람은 비공개 시트 '성경읽기' 탭에도 저장(dn_br) */
+  var QKEY='sgy_bible27_q_v1', sync='', busy=false, qt=0;
+  function rd(k){ try{ return JSON.parse(localStorage.getItem(k)||'{}')||{}; }catch(e){ return {}; } }
+  function put(k,a){ try{ localStorage.setItem(k,JSON.stringify(a)); return true; }catch(e){ return false; } }
+  function load(){ who=(window.__dnUser&&window.__dnUser())||''; var a=rd(KEY);
+    if(who){ var q=rd(QKEY), mine=a[who]||{}, first=!q[who], p=q[who]||{};
+      if(first) Object.keys(mine).forEach(function(n){ p[n]=1; });   /* 서버 저장 전에 찍어 둔 도장 */
+      if(a['']){ Object.keys(a['']).forEach(function(n){ if(!mine[n]){ mine[n]=a[''][n]; p[n]=1; } }); delete a['']; }
+      a[who]=mine; q[who]=p; put(QKEY,q); put(KEY,a); }
     done=a[who]||{}; }
-  function save(){ var a=all(); a[who]=done; if(!put(a)) alert('이 폰에 저장하지 못했어요. 시크릿 모드인지 확인해 주세요.'); }
+  function save(){ var a=rd(KEY), o=a[who]||{}; a[who]=done; if(!put(KEY,a)){ alert('이 폰에 저장하지 못했어요. 시크릿 모드인지 확인해 주세요.'); return; }
+    if(!who) return; var q=rd(QKEY), p=q[who]||{};
+    for(var n=1;n<=TOTAL;n++) if(!!o[n]!==!!done[n]) p[n]=done[n]?1:0;
+    q[who]=p; put(QKEY,q); clearTimeout(qt); qt=setTimeout(push,900); }
+  /* 밀린 변경을 보내고 서버 기록을 받아 맞춤. 보내는 동안 바뀐 것은 남겨서 다시 보냄 */
+  async function push(){
+    if(!who||!window.__brSync||busy) return; busy=true; clearTimeout(qt);
+    var u=who, p=Object.assign({},rd(QKEY)[u]), add=[], del=[], r=null;
+    Object.keys(p).forEach(function(n){ (p[n]?add:del).push(+n); });
+    try{ r=await window.__brSync(u,add,del); }catch(e){}
+    busy=false;
+    if(r&&r.ok&&Array.isArray(r.done)){
+      var q=rd(QKEY), c=q[u]||{}, a=rd(KEY), old=a[u]||{}, nw={};
+      Object.keys(p).forEach(function(n){ if(c[n]===p[n]) delete c[n]; });
+      q[u]=c; put(QKEY,q);
+      r.done.forEach(function(n){ nw[n]=old[n]||Date.now(); });
+      Object.keys(c).forEach(function(n){ if(c[n]) nw[n]=old[n]||Date.now(); else delete nw[n]; });
+      a[u]=nw; put(KEY,a);
+      if(who===u){ var same=Object.keys(nw).join()===Object.keys(done).join(); done=nw; sync='ok'; if(Object.keys(c).length) qt=setTimeout(push,900); if(onS()){ if(same) note(); else draw(); } }
+    } else if(who===u){ sync='fail'; if(onS()) note(); }
+    if(who&&who!==u) push();
+  }
+  function onS(){ return !!document.querySelector('#s-bible.on'); }
+  function noteT(){ return !who?'로그인 전에는 도장이 이 폰에만 저장돼요. 로그인하면 지금까지 찍은 도장도 함께 옮겨져요.':sync==='fail'?'인터넷 연결이 불안정해 우선 이 폰에 저장했어요. 연결되면 자동으로 다시 저장해요.':'도장은 내 계정에 저장돼서 폰을 바꿔도 남아요.'; }
+  function note(){ var e=document.getElementById('brNote'); if(e) e.textContent=noteT(); }
   function esc(t){ return String(t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function say(t,u){ toast={t:t,u:u}; clearTimeout(tmr); tmr=setTimeout(function(){ hide(); },4500); }
   function hide(){ toast=null; clearTimeout(tmr); var e=document.querySelector('.brToast'); if(e) e.remove(); }
@@ -4895,7 +4926,7 @@ button.brTd{cursor:pointer}
     h+='<div class="brSeg">'+s1+'</div><div class="brSegL">'+s2+'</div>';
     if(tn) h+='<button class="brTd'+(pop[tn]?' pop':'')+'" data-n="'+tn+'" aria-pressed="'+!!done[tn]+'">'+seal(tn,1)+'<span class="x"><small>오늘의 말씀</small>'+ref(tn)+'</span><span class="g'+(done[tn]?' ok':'')+'">'+(done[tn]?'찍었어요':'도장 찍기')+'</span></button>';
     else h+='<div class="brTd"><span class="x" style="padding:3px 4px">'+(t0<START?'<small>1월 4일(월)에 시작해요</small>마태복음 1장부터 하루 한 장':same?'<small>토요일 · 주일</small>읽을 범위는 아직 정해지지 않았어요':'<small>2027년 신약 읽기</small>한 해 동안 수고했어요')+'</span></div>';
-    if(!who) h+='<div class="brLogin"><span>로그인하면 내 이름이 도장판에 표시돼요</span><button data-in>로그인</button></div>';
+    if(!who) h+='<div class="brLogin"><span>로그인하면 이름이 표시되고, 폰을 바꿔도 도장이 남아요</span><button data-in>로그인</button></div>';
     h+='</div>';
     h+='<div class="brBoard"><div class="brNav"><button data-m="-1" aria-label="이전 달"'+(m?'':' disabled')+'>‹</button><div class="m"><b>'+(m+1)+'월</b><span>'+cnt(list[0],list.length)+' / '+list.length+'장</span></div><button data-m="1" aria-label="다음 달"'+(m<11?'':' disabled')+'>›</button></div>';
     h+='<div class="brW h"><span class="su">주일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sa">토</span></div>';
@@ -4910,7 +4941,7 @@ button.brTd{cursor:pointer}
     var full=B.filter(function(b){return cnt(b.f,b.c)===b.c;}).length;
     h+='<div class="brBk"><h3>완독한 책<span>'+full+' / 27권</span></h3>';
     G.forEach(function(g,gi){ h+='<h4>'+ink(gi)+g[0]+'</h4><div class="brBs">'; B.forEach(function(b){ if(b.g!==gi) return; var r=cnt(b.f,b.c),ok=r===b.c; h+='<div class="brB"><span class="brS '+(ok?'ink':'slot')+'" style="--a:-6deg">'+(ok?ink(gi):slot(gi))+'<strong>'+b.a+'</strong></span><span class="n">'+b.n+'</span><span class="p">'+(ok?'완독':r+'/'+b.c)+'</span></div>'; }); h+='</div>'; });
-    h+='</div><div class="brHelp">도장은 지금 이 폰에 저장돼요.</div>';
+    h+='</div><div class="brHelp" id="brNote">'+noteT()+'</div>';
     R.innerHTML=h; pop={};
     var e0=document.querySelector('.brToast'); if(e0) e0.remove();
     if(toast){ var T=document.createElement('div'); T.className='brToast'; T.setAttribute('role','status'); T.innerHTML='<span>'+toast.t+'</span><button>되돌리기</button>'; T.lastChild.onclick=function(){ var u=toast&&toast.u; hide(); if(u){ u(); save(); } draw(); }; document.body.appendChild(T); }
@@ -4922,7 +4953,9 @@ button.brTd{cursor:pointer}
     on('[data-in]',function(){ setTimeout(function(){ var b=document.getElementById('accBtn'); if(b) b.click(); },0); });
   }
   /* 화면에 들어올 때·로그인/로그아웃 때 다시 그림 */
-  window.__renderBible=function(){ var b=who; load(); if(b!==who) hide(); draw(); };
+  window.__renderBible=function(){ var b=who; load(); if(b!==who){ hide(); sync=''; } draw(); push(); };
+  window.addEventListener('online',function(){ if(onS()) push(); });
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&onS()) window.__renderBible(); else if(document.visibilityState==='hidden'&&who&&Object.keys(rd(QKEY)[who]||{}).length) push(); });
   var _aa=afterActivate;
   afterActivate=function(s){ _aa(s); if(s==='bible'){ m=null; window.__renderBible(); } else hide(); };
   if(document.querySelector('#s-bible.on')) window.__renderBible();
