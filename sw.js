@@ -1,4 +1,4 @@
-const CACHE = "sgy-v162";
+const CACHE = "sgy-v163";
 const SHELL = [
   "./",
   "./index.html",

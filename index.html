@@ -1192,6 +1192,11 @@
       <div class="planCard"><div class="planPg">2페이지 · 7~12월</div><img class="planImg" src="plan-2.jpg" alt="2026 연간계획 7~12월" loading="lazy"></div>
     </section>
 
+    <section class="screen" id="s-bible">
+      <div class="dlBack" onclick="go('archive')" style="margin-bottom:12px"><i class="ti ti-arrow-left"></i> 아카이브</div>
+      <div id="brRoot"></div>
+    </section>
+
     <section class="screen" id="s-calendar">
       <div class="dlBack" onclick="go('home')"><i class="ti ti-arrow-left"></i> 홈</div>
       <div class="sec-t">학사일정 · 학교별</div>
@@ -1201,6 +1206,12 @@
     <section class="screen" id="s-archive">
       <div class="sec-t">아카이브</div>
       <div class="archiveEmpty" id="archiveEmpty">보관된 항목이 없습니다.</div>
+      <!-- 2027 신약 도장판: 사용자가 공개를 지시하면 홈 카드로 옮긴다(자동 공개 없음) -->
+      <div class="tile tileRow" id="arcBible" onclick="go('bible')">
+        <div class="ic" style="background:#fde4e7;color:#dc3f55"><i class="ti ti-rubber-stamp"></i></div>
+        <div style="flex:1;min-width:0"><div class="nm">2027 신약 도장판</div><div class="ds">하루 한 장 성경읽기 · 1/4(월) 시작</div></div>
+        <span class="archiveBadge" style="background:#fde4e7;color:#a3263a">예정</span>
+      </div>
       <!-- 회칙 개정안: 지금은 홈 카드만 노출. 나중에 아카이브로 옮길 때 이 카드를 보이게 하고 #homeRuleTile을 숨긴다. -->
       <div class="tile tileRow" id="arcRule" onclick="go('rule')" style="display:none">
         <div class="ic" style="background:#f4d9d6;color:#b42318"><i class="ti ti-book-2"></i></div>
@@ -2683,13 +2694,13 @@ const CONTACT_API="https://script.google.com/macros/s/AKfycbwvVVB1-rTMOs7ZfICmjh
   if(dnHomeEnd){ const db=document.getElementById('arcDanielBadge'); if(db){ db.textContent='종료'; db.removeAttribute('style'); } }
   /* 아카이브 빈 상태: 표시 중인 아카이브 항목이 하나도 없을 때만 노출 */
   const arcEmpty=document.getElementById('archiveEmpty');
-  const anyArc = (arcCamp && arcCamp.style.display!=='none') || (arcSurvey && arcSurvey.style.display!=='none') || (arcPray && arcPray.style.display!=='none') || (arcThanks && arcThanks.style.display!=='none') || (arcGrade && arcGrade.style.display!=='none') || (arcMin && arcMin.style.display!=='none') || (arcDn && arcDn.style.display!=='none');
+  const anyArc = !!document.getElementById('arcBible') || (arcCamp && arcCamp.style.display!=='none') || (arcSurvey && arcSurvey.style.display!=='none') || (arcPray && arcPray.style.display!=='none') || (arcThanks && arcThanks.style.display!=='none') || (arcGrade && arcGrade.style.display!=='none') || (arcMin && arcMin.style.display!=='none') || (arcDn && arcDn.style.display!=='none');
   if(arcEmpty) arcEmpty.style.display = anyArc ? 'none' : '';
 })();
 
 /* ===== 메뉴 딥링크 (URL 라우팅) ===== */
 (function(){
-  const ROUTES=['home','pod','vid','more','attend','notice','camp','contact','enroll','pray','plan','archive','calendar','survey','thanks','deeplink','backup','grade','release','ministry','cp','daniel','rule'];
+  const ROUTES=['home','pod','vid','more','attend','notice','camp','contact','enroll','pray','plan','archive','calendar','bible','survey','thanks','deeplink','backup','grade','release','ministry','cp','daniel','rule'];
   const EXT={
     bulletin:'https://vision153.notion.site/_250601-2026eda158ae8095999ac133933fd32a?pvs=4',
     map:'https://map.naver.com/p/search/송탄영광교회',
@@ -2749,7 +2760,7 @@ const CONTACT_API="https://script.google.com/macros/s/AKfycbwvVVB1-rTMOs7ZfICmjh
   /* 자동 최신화 설정 — 목록에 일부러 넣지 않을 라우트 */
   const SKIP={deeplink:1,survey:1};
   /* 자동 추가될 때 쓸 한글 이름 (없으면 라우트 키를 그대로 표시) */
-  const AUTO_NAMES={backup:'앱 데이터 백업 · 복원',grade:'신급 교육 신청',ministry:'2027 사역 신청',daniel:'2026 다니엘기도회',survey:'2026 여름 수련회 설문',rule:'중고등부 회칙 2차 개정',calendar:'학사일정'};
+  const AUTO_NAMES={bible:'2027 신약 도장판',backup:'앱 데이터 백업 · 복원',grade:'신급 교육 신청',ministry:'2027 사역 신청',daniel:'2026 다니엘기도회',survey:'2026 여름 수련회 설문',rule:'중고등부 회칙 2차 개정',calendar:'학사일정'};
 
   function fallback(text){ try{ const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity=0; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }catch(e){} }
   function makeRow(name,key){
@@ -4193,7 +4204,7 @@ if('serviceWorker' in navigator){
     lsSet(AK,null); lsSet(MK,null); lsSet(SK,null); me=null; firstNote=false; role=t?'t':'s';
     panelClose(); refreshAll();
   }
-  function refreshAll(){ window.__ruleRk=!!(me&&me.rk); if(window.__applyRuleGate) window.__applyRuleGate(); accRender(); homeBadge(); attHint(); fillLoginName(); if(onScreen()) paint(); if(panelOpen) panelRender(); if(document.querySelector('#s-cp.on')&&window.__renderCp) window.__renderCp(); }
+  function refreshAll(){ window.__ruleRk=!!(me&&me.rk); if(window.__applyRuleGate) window.__applyRuleGate(); accRender(); homeBadge(); attHint(); fillLoginName(); if(onScreen()) paint(); if(panelOpen) panelRender(); if(document.querySelector('#s-cp.on')&&window.__renderCp) window.__renderCp(); if(document.querySelector('#s-bible.on')&&window.__renderBible) window.__renderBible(); }
   /* 로그인하면 사역 신청·컴패션 답장의 빈 이름 칸을 로그인 이름으로 채움(고칠 수 있음) */
   function fillLoginName(){
     const n=window.__dnUser();
@@ -4759,6 +4770,162 @@ if('serviceWorker' in navigator){
   var _aa=afterActivate;
   afterActivate=function(s){ _aa(s); if(s==='calendar'){ var el=document.getElementById('calRoot'); if(el&&window.__calMount) window.__calMount(el); } };
   (function(){ var sc=document.getElementById('s-calendar'), el=document.getElementById('calRoot'); if(sc&&el&&sc.classList.contains('on')) window.__calMount(el); })();
+})();
+</script>
+<!-- ===== 2027 신약 도장판(성경읽기 체크표) bible1220 ===== -->
+<style>
+#s-bible,.brToast{--tx3:#77759a}
+#s-bible button,.brToast button{font-family:inherit}
+.brC{color:var(--tx)}
+.brHero{position:relative;overflow:hidden;border-radius:22px;padding:20px 18px 16px;color:#fff;background:linear-gradient(135deg,#4a3cc9 0%,#6c5ce7 48%,#a15be0 100%);box-shadow:0 12px 26px rgba(90,70,210,.32)}
+.brHero .art{position:absolute;right:-6px;top:2px;width:150px;height:130px}
+.brHero .w{position:relative;font-size:15px;font-weight:800}
+.brHero .c{position:relative;display:flex;align-items:baseline;gap:5px;margin-top:8px;font-variant-numeric:tabular-nums}
+.brHero .c b{font-size:56px;line-height:1;font-weight:900;letter-spacing:-2px}
+.brHero .c span{font-size:17px;font-weight:800}
+.brHero .s{position:relative;font-size:13px;margin-top:6px;color:#ebe7ff}
+.brSeg{position:relative;display:flex;gap:3px;margin-top:16px}
+.brSeg div{height:12px;border-radius:5px;background:rgba(20,10,80,.34);overflow:hidden}
+.brSeg i{display:block;height:100%;background:#ffd84d;transition:width .3s}
+.brSegL{position:relative;display:flex;gap:3px;margin-top:5px;font-size:10.5px;font-weight:700;color:#ebe7ff}
+.brSegL div{text-align:center;white-space:nowrap}
+.brLogin{position:relative;display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 10px 10px 14px;background:rgba(20,10,80,.28);border-radius:14px;font-size:12.5px;line-height:1.5}
+.brLogin span{flex:1}
+.brLogin button{flex:none;border:0;background:#fff;color:#4a3cc9;font-weight:800;font-size:13px;border-radius:10px;padding:10px 14px;cursor:pointer}
+.brBoard{background:#fff;border-radius:22px;margin:14px -4px 0;padding:14px 8px 14px;box-shadow:0 6px 20px rgba(60,50,140,.09)}
+.brNav{display:flex;align-items:center;justify-content:space-between;margin:0 4px 12px}
+.brNav button{width:42px;height:42px;border-radius:14px;border:0;background:#f1effd;color:#4a3cc9;font-size:20px;font-weight:800;cursor:pointer}
+.brNav button:disabled{opacity:.35;cursor:default}
+.brNav .m{display:flex;align-items:center;gap:10px}
+.brNav .m b{font-size:24px;font-weight:900;letter-spacing:-.5px}
+.brNav .m span{font-size:12.5px;font-weight:800;color:#4a3cc9;background:#f1effd;border-radius:99px;padding:5px 11px}
+.brW{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-radius:16px;padding:5px 0 6px;position:relative}
+.brW.h{padding:0 0 2px;font-size:12px;font-weight:800;color:var(--tx3);text-align:center}
+.brW.all{background:#fff3cc}
+.brW.h .su{color:#d0453b}.brW.h .sa{color:#2f6fd0}
+.brC{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+div.brC{cursor:default}
+.brC .d{font-size:12px;font-weight:700;color:var(--tx2);line-height:18px;min-width:22px;text-align:center}
+.brC.su .d{color:#d0453b}.brC.sa .d{color:#2f6fd0}
+.brC.today .d{background:#1d1b3a;color:#fff;border-radius:99px;padding:0 6px}
+.brS{position:relative;width:46px;height:46px;max-width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.brS svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.brS em{position:relative;font-style:normal;font-size:10.5px;font-weight:800;margin-top:1px}
+.brS strong{position:relative;font-size:16px;font-weight:900;margin-top:0;letter-spacing:-.5px}
+.brS.slot{color:var(--tx2)}
+.brS.ink{color:#fff;transform:rotate(var(--a))}
+.brS.non{font-size:11px;font-weight:700;color:var(--tx3)}
+.brC.today .slot{color:var(--tx)}
+button.brC:active .brS{transform:scale(.9)}
+.pop .brS.ink{animation:brPop .42s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes brPop{0%{transform:scale(2.3) rotate(14deg);opacity:0}45%{transform:scale(.86) rotate(var(--a));opacity:1}70%{transform:scale(1.07) rotate(var(--a))}100%{transform:scale(1) rotate(var(--a))}}
+.brLate{margin-top:14px;background:#fff;border-radius:18px;padding:13px 14px;display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.5}
+.brLate span{flex:1}
+.brLate button{flex:none;border:0;color:#fff;background:#6c5ce7;border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:800;cursor:pointer}
+.brHelp{font-size:12.5px;line-height:1.65;color:var(--tx2);margin:10px 8px 0}
+.brBk{background:#fff;border-radius:22px;margin:14px -4px 0;padding:18px 14px 16px;box-shadow:0 6px 20px rgba(60,50,140,.09)}
+.brBk h3{margin:0;font-size:18px;font-weight:900;display:flex;justify-content:space-between;align-items:baseline}
+.brBk h3 span{font-size:13px;font-weight:800;color:#4a3cc9}
+.brBk h4{margin:16px 0 8px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px}
+.brBk h4 svg{width:18px;height:18px}
+.brBs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 4px}
+.brB{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.brB .brS{width:48px;height:48px}
+.brB .brS strong{font-size:14px}
+.brB .n{font-size:11px;font-weight:700;line-height:1.3;color:var(--tx2)}
+.brB .p{font-size:11px;color:var(--tx3);font-variant-numeric:tabular-nums}
+.brToast{position:fixed;left:50%;bottom:calc(122px + env(safe-area-inset-bottom));z-index:60;transform:translateX(-50%);background:var(--tx);color:#fff;border-radius:16px;padding:10px 10px 10px 18px;font-size:14px;font-weight:700;display:flex;gap:14px;align-items:center;white-space:nowrap;box-shadow:0 10px 26px rgba(20,16,60,.35)}
+.brToast button{border:0;background:rgba(255,255,255,.18);color:#fff;font-weight:800;border-radius:10px;padding:10px 13px;cursor:pointer}
+.brTd{position:relative;width:100%;margin-top:15px;border:0;border-radius:16px;background:rgba(20,10,80,.3);color:#fff;padding:9px 10px;display:flex;align-items:center;gap:11px;text-align:left;font-size:15.5px;font-weight:800;line-height:1.4}
+button.brTd{cursor:pointer}
+.brTd .x{flex:1;min-width:0}
+.brTd small{display:block;font-size:12px;font-weight:600;color:#ebe7ff}
+.brTd .brS{width:48px;height:48px;flex:none}
+.brTd .g{flex:none;background:#ffd84d;color:#33270a;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:800;box-shadow:0 3px 0 #d9a91a}
+.brTd:active .g{transform:translateY(2px);box-shadow:0 1px 0 #d9a91a}
+.brTd .g.ok{background:rgba(255,255,255,.18);color:#fff;box-shadow:none}
+@media (prefers-reduced-motion:reduce){#s-bible *{animation:none!important;transition:none!important}}
+</style>
+<script>
+/* 2027 신약 하루 한 장 도장판: 평일 1/4 마태 1장 ~ 12/31 계 22장(260장). 토·주일은 범위 미정(사용자 지시 대기). 공개 전까지 아카이브에만 노출 */
+(function(){
+  var R=document.getElementById('brRoot'); if(!R) return;
+  var NT=[['마태복음',28,'마'],['마가복음',16,'막'],['누가복음',24,'눅'],['요한복음',21,'요'],['사도행전',28,'행'],['로마서',16,'롬'],['고린도전서',16,'고전'],['고린도후서',13,'고후'],['갈라디아서',6,'갈'],['에베소서',6,'엡'],['빌립보서',4,'빌'],['골로새서',4,'골'],['데살로니가전서',5,'살전'],['데살로니가후서',3,'살후'],['디모데전서',6,'딤전'],['디모데후서',4,'딤후'],['디도서',3,'딛'],['빌레몬서',1,'몬'],['히브리서',13,'히'],['야고보서',5,'약'],['베드로전서',5,'벧전'],['베드로후서',3,'벧후'],['요한일서',5,'요일'],['요한이서',1,'요이'],['요한삼서',1,'요삼'],['유다서',1,'유'],['요한계시록',22,'계']];
+
+  var G=[['복음서',4,'#dc3f55','flower'],['역사서',1,'#c9620a','burst'],['바울서신',13,'#6c5ce7','post'],['공동서신',8,'#11826a','hexa'],['예언서',1,'#c2307f','star']];
+  var TOTAL=260,Y=2027,START=new Date(2027,0,4),KEY='sgy_bible27_v1',NOW=new Date(),who='',m=null,done={},toast=null,tmr=0,pop={};
+  /* 책·장 목록 */
+  var B=[],CH=[null]; (function(){ var gi=0,left=G[0][1],from=1; NT.forEach(function(b,i){ if(!left){gi++;left=G[gi][1];} left--; B.push({n:b[0],c:b[1],a:b[2],g:gi,f:from}); for(var j=1;j<=b[1];j++) CH.push({b:i,c:j}); from+=b[1]; }); })();
+  /* 도장 모양 */
+  function shape(k,R){ var p=[],N=180; for(var i=0;i<N;i++){ var t=i/N*2*Math.PI,c=Math.cos(t),s=Math.sin(t),r;
+      if(k==='flower') r=R*(.93+.07*Math.cos(12*t));
+      else if(k==='burst') r=R*(.9+.1*(Math.abs(((t*16/(2*Math.PI))%1)*2-1)*2-1));
+      else if(k==='post') r=R*.9/Math.pow(Math.pow(Math.abs(c),7)+Math.pow(Math.abs(s),7),1/7)*(1+.028*Math.cos(28*t));
+      else if(k==='hexa') r=R*(.93+.06*Math.cos(6*t));
+      else r=R*(.88+.12*Math.cos(8*t));
+      p.push((24+r*s).toFixed(1)+' '+(24-r*c).toFixed(1)); }
+    return 'M'+p.join('L')+'Z'; }
+  var SH=G.map(function(g){ return {o:shape(g[3],23),i:shape(g[3],20.2)}; });
+  function ink(g){ return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="'+SH[g].o+'" fill="'+G[g][2]+'"/><path d="'+SH[g].i+'" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1"/></svg>'; }
+  function slot(g,on){ return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="'+SH[g].i+'" fill="'+(on?'#fff3cc':'#f7f6fd')+'" stroke="'+(on?'#e0a800':'#bdb8dc')+'" stroke-width="'+(on?2.4:1.3)+'"'+(on?'':' stroke-dasharray="3 2.6"')+'/></svg>'; }
+  function seal(n,on){ var x=CH[n],b=B[x.b],a=((n*37)%17)-8; return '<span class="brS '+(done[n]?'ink':'slot')+'" style="--a:'+a+'deg">'+(done[n]?ink(b.g):slot(b.g,on))+'<em>'+b.a+'</em><strong>'+x.c+'</strong></span>'; }
+  function ref(n){ return B[CH[n].b].n+' '+CH[n].c+'장'; }
+  var map={},c=new Date(START),k=0; while(k<TOTAL){ if(c.getDay()%6) map[c.getMonth()+'-'+c.getDate()]=++k; c.setDate(c.getDate()+1); }
+  function ch(a,d){ return map[a+'-'+d]||0; }
+  function cnt(a,n){ var r=0; for(var i=a;i<a+n;i++) if(done[i]) r++; return r; }
+  /* 기록: 이 폰 localStorage {이름:{통산장:찍은 시각}} — 로그인 전 기록은 ''에 두었다가 로그인하면 그 이름으로 합침 */
+  function all(){ try{ return JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ return {}; } }
+  function put(a){ try{ localStorage.setItem(KEY,JSON.stringify(a)); return true; }catch(e){ return false; } }
+  function load(){ who=(window.__dnUser&&window.__dnUser())||''; var a=all();
+    if(who&&a['']){ a[who]=Object.assign({},a[''],a[who]||{}); delete a['']; put(a); }
+    done=a[who]||{}; }
+  function save(){ var a=all(); a[who]=done; if(!put(a)) alert('이 폰에 저장하지 못했어요. 시크릿 모드인지 확인해 주세요.'); }
+  function esc(t){ return String(t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function say(t,u){ toast={t:t,u:u}; clearTimeout(tmr); tmr=setTimeout(function(){ hide(); },4500); }
+  function hide(){ toast=null; clearTimeout(tmr); var e=document.querySelector('.brToast'); if(e) e.remove(); }
+  var ART='<svg class="art" viewBox="0 0 150 130" aria-hidden="true"><circle cx="92" cy="62" r="52" fill="#fff" opacity=".09"/><g transform="rotate(-7 88 74)"><path d="M88 52C74 42 54 41 40 46v50c14-5 34-4 48 6 14-10 34-11 48-6V46c-14-5-34-4-48 6z" fill="#2f2499"/><path d="M88 47C75 38 57 37 44 42v48c13-5 31-4 44 6z" fill="#fff"/><path d="M88 47c13-9 31-10 44-5v48c-13-5-31-4-44 6z" fill="#e9e4ff"/><path d="M52 52c9-2 19-1 28 4M52 62c9-2 19-1 28 4M52 72c9-2 19-1 28 4" stroke="#b9afee" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M110 50v28M101 59h18" stroke="#dc3f55" stroke-width="6" stroke-linecap="round"/></g><path d="M34 22l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffd84d"/><path d="M128 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffd84d"/></svg>';
+  function draw(){
+    NOW=new Date(); if(m===null) m=NOW.getFullYear()<Y?0:NOW.getFullYear()>Y?11:NOW.getMonth();
+    var same=NOW.getFullYear()===Y, t0=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate());
+    var tot=cnt(1,TOTAL),tn=same?ch(NOW.getMonth(),NOW.getDate()):0,days=new Date(Y,m+1,0).getDate(),f=new Date(Y,m,1).getDay(),h='',i,d,list=[],late=[];
+    for(d=1;d<=days;d++) if(ch(m,d)) list.push(ch(m,d));
+    Object.keys(map).forEach(function(q){ var x=q.split('-'); if(new Date(Y,+x[0],+x[1])<t0&&!done[map[q]]) late.push(map[q]); });
+    h+='<div class="brHero">'+ART+'<div class="w">'+(who?esc(who)+'의 신약 도장판':'2027 신약 도장판')+'</div><div class="c"><b>'+tot+'</b><span>장 읽었어요</span></div><div class="s">'+(tot<TOTAL?'완독까지 '+(TOTAL-tot)+'장':'신약 260장 완독!')+'</div>';
+    var s1='',s2='',q=1; G.forEach(function(g,gi){ var t=0; B.forEach(function(b){ if(b.g===gi) t+=b.c; }); var w='style="flex:'+Math.max(t,26)+'"'; s1+='<div '+w+'><i style="width:'+(cnt(q,t)/t*100)+'%"></i></div>'; s2+='<div '+w+'>'+g[0]+'</div>'; q+=t; });
+    h+='<div class="brSeg">'+s1+'</div><div class="brSegL">'+s2+'</div>';
+    if(tn) h+='<button class="brTd'+(pop[tn]?' pop':'')+'" data-n="'+tn+'" aria-pressed="'+!!done[tn]+'">'+seal(tn,1)+'<span class="x"><small>오늘의 말씀</small>'+ref(tn)+'</span><span class="g'+(done[tn]?' ok':'')+'">'+(done[tn]?'찍었어요':'도장 찍기')+'</span></button>';
+    else h+='<div class="brTd"><span class="x" style="padding:3px 4px">'+(t0<START?'<small>1월 4일(월)에 시작해요</small>마태복음 1장부터 하루 한 장':same?'<small>토요일 · 주일</small>읽을 범위는 아직 정해지지 않았어요':'<small>2027년 신약 읽기</small>한 해 동안 수고했어요')+'</span></div>';
+    if(!who) h+='<div class="brLogin"><span>로그인하면 내 이름이 도장판에 표시돼요</span><button data-in>로그인</button></div>';
+    h+='</div>';
+    h+='<div class="brBoard"><div class="brNav"><button data-m="-1" aria-label="이전 달"'+(m?'':' disabled')+'>‹</button><div class="m"><b>'+(m+1)+'월</b><span>'+cnt(list[0],list.length)+' / '+list.length+'장</span></div><button data-m="1" aria-label="다음 달"'+(m<11?'':' disabled')+'>›</button></div>';
+    h+='<div class="brW h"><span class="su">주일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sa">토</span></div>';
+    for(var st=1-f;st<=days;st+=7){ var row='',a=0,y=0;
+      for(i=0;i<7;i++){ d=st+i; if(d<1||d>days){ row+='<div></div>'; continue; }
+        var n=ch(m,d),wk=i===0?' su':i===6?' sa':'',t=(same&&m===NOW.getMonth()&&d===NOW.getDate());
+        if(n){ a++; if(done[n]) y++; row+='<button class="brC'+(t?' today':'')+(pop[n]?' pop':'')+'" data-n="'+n+'" aria-pressed="'+!!done[n]+'" aria-label="'+(m+1)+'월 '+d+'일 '+ref(n)+'"><span class="d">'+d+'</span>'+seal(n,t)+'</button>'; }
+        else row+='<div class="brC'+wk+'"><span class="d">'+d+'</span><span class="brS non">'+(new Date(Y,m,d)<START?'':'미정')+'</span></div>'; }
+      h+='<div class="brW'+(a&&a===y?' all':'')+'">'+row+'</div>'; }
+    h+='<div class="brHelp">칸을 누르면 도장이 찍히고, 다시 누르면 지워져요. 지난 날도, 미리 읽은 날도 찍을 수 있어요. 한 주를 다 읽으면 그 줄이 노랗게 빛나요.</div></div>';
+    if(late.length) h+='<div class="brLate"><span>어제까지 <b>'+late.length+'장</b>이 비어 있어요</span><button data-late>한꺼번에 찍기</button></div>';
+    var full=B.filter(function(b){return cnt(b.f,b.c)===b.c;}).length;
+    h+='<div class="brBk"><h3>완독한 책<span>'+full+' / 27권</span></h3>';
+    G.forEach(function(g,gi){ h+='<h4>'+ink(gi)+g[0]+'</h4><div class="brBs">'; B.forEach(function(b){ if(b.g!==gi) return; var r=cnt(b.f,b.c),ok=r===b.c; h+='<div class="brB"><span class="brS '+(ok?'ink':'slot')+'" style="--a:-6deg">'+(ok?ink(gi):slot(gi))+'<strong>'+b.a+'</strong></span><span class="n">'+b.n+'</span><span class="p">'+(ok?'완독':r+'/'+b.c)+'</span></div>'; }); h+='</div>'; });
+    h+='</div><div class="brHelp">도장은 지금 이 폰에 저장돼요.</div>';
+    R.innerHTML=h; pop={};
+    var e0=document.querySelector('.brToast'); if(e0) e0.remove();
+    if(toast){ var T=document.createElement('div'); T.className='brToast'; T.setAttribute('role','status'); T.innerHTML='<span>'+toast.t+'</span><button>되돌리기</button>'; T.lastChild.onclick=function(){ var u=toast&&toast.u; hide(); if(u){ u(); save(); } draw(); }; document.body.appendChild(T); }
+    function on(s,fn){ R.querySelectorAll(s).forEach(function(e){ e.onclick=function(){ fn(e); }; }); }
+    on('[data-n]',function(e){ var n=+e.dataset.n,was=done[n],b=B[CH[n].b]; if(was) delete done[n]; else { done[n]=Date.now(); pop[n]=1; }
+      say(was?ref(n)+' 도장을 지웠어요':cnt(b.f,b.c)===b.c?b.n+' 완독!':ref(n)+' 도장 꾹!',function(){ if(was) done[n]=was; else delete done[n]; }); save(); draw(); });
+    on('[data-m]',function(e){ m+=+e.dataset.m; draw(); });
+    on('[data-late]',function(){ late.forEach(function(n){done[n]=Date.now();pop[n]=1;}); say(late.length+'장에 도장을 찍었어요',function(){ late.forEach(function(n){delete done[n];}); }); save(); draw(); });
+    on('[data-in]',function(){ setTimeout(function(){ var b=document.getElementById('accBtn'); if(b) b.click(); },0); });
+  }
+  /* 화면에 들어올 때·로그인/로그아웃 때 다시 그림 */
+  window.__renderBible=function(){ var b=who; load(); if(b!==who) hide(); draw(); };
+  var _aa=afterActivate;
+  afterActivate=function(s){ _aa(s); if(s==='bible'){ m=null; window.__renderBible(); } else hide(); };
+  if(document.querySelector('#s-bible.on')) window.__renderBible();
 })();
 </script>
 </body>
