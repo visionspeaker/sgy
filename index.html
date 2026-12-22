@@ -253,11 +253,6 @@
   .planCard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 2px 10px rgba(29,27,58,.04);margin-bottom:10px}
   .planPg{font-size:11px;color:var(--tx3);margin:2px 2px 7px}
   .planImg{width:100%;display:block;border-radius:10px;border:1px solid var(--line)}
-  .planOld summary{list-style:none;display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-size:13.5px;font-weight:700;cursor:pointer;margin-bottom:10px}
-  .planOld summary::-webkit-details-marker{display:none}
-  .planOld summary span{font-size:12.5px;font-weight:500;color:var(--tx3)}
-  .planOld summary i{display:inline-block;transition:transform .2s}
-  .planOld[open] summary i{transform:rotate(180deg)}
   .archiveEmpty{text-align:center;color:var(--tx3);font-size:13px;padding:44px 12px}
   #s-archive .tile{margin-bottom:10px}
   .tBadge{display:inline-block;font-size:9.5px;font-weight:700;background:#e8e7f0;color:var(--tx2);border-radius:999px;padding:2px 6px;margin-left:4px;vertical-align:1px}
@@ -1194,10 +1189,6 @@
       <div class="sec-t">연간계획 · 2026. 12 ~ 2027. 3</div>
       <div class="planZoomHint"><i class="ti ti-zoom-in"></i> 두 손가락으로 벌려 확대해서 보세요</div>
       <div class="planCard"><div class="planPg">2026년 12월 ~ 2027년 3월</div><img class="planImg" src="plan-2027q1.jpg" alt="연간계획 2026년 12월~2027년 3월" width="2526" height="1710" style="height:auto"></div>
-      <details class="planOld"><summary>2026년 전체 계획<span>1~12월 표 보기 <i class="ti ti-chevron-down"></i></span></summary>
-      <div class="planCard"><div class="planPg">1페이지 · 1~6월</div><img class="planImg" src="plan-1.jpg" alt="2026 연간계획 1~6월" loading="lazy"></div>
-      <div class="planCard"><div class="planPg">2페이지 · 7~12월</div><img class="planImg" src="plan-2.jpg" alt="2026 연간계획 7~12월" loading="lazy"></div>
-      </details>
     </section>
 
     <section class="screen" id="s-bible">
@@ -2407,7 +2398,7 @@ const CONTACT_API="https://script.google.com/macros/s/AKfycbwvVVB1-rTMOs7ZfICmjh
   const RELEASES=[
     {v:'v37',d:'2026/12/22',t:'2027년 1~3월 연간계획',
       f:['연간계획에서 2026년 12월부터 2027년 3월까지의 일정을 볼 수 있습니다'],
-      i:['2026년 전체 계획은 연간계획 화면 아래 「2026년 전체 계획」을 누르면 펼쳐집니다'],x:[]},
+      i:[],x:[]},
     {v:'v36',d:'2026/12/05',t:'구글 번역 앱 다운받기',
       f:['홈의 설교 팟캐스트 카드 오른쪽 「구글 번역 앱 다운받기」 버튼으로 구글 번역 앱을 바로 받을 수 있습니다 (아이폰은 앱스토어, 안드로이드는 구글 플레이)'],
       i:[],x:[]},
