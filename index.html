@@ -2413,7 +2413,7 @@ const CONTACT_API="https://script.google.com/macros/s/AKfycbwvVVB1-rTMOs7ZfICmjh
       i:[],x:[]},
     {v:'v35',d:'2026/12/02',t:'중고등부 회칙 개정안',
       f:['홈에서 중고등부 회칙 개정안을 볼 수 있습니다','12월 13일 임시총회에서 의결할 개정안의 바뀐 조항을 앱 안에서 비교해 볼 수 있습니다','회칙 전문과 대비표 PDF를 받을 수 있습니다'],
-      i:['회칙 개정안 화면에서 아래로 당겨 새로고침해도 홈으로 나가지 않고 그 화면에 그대로 머뭅니다','회칙 개정 화면에서 당회 승인서를 바로 볼 수 있고, 누르면 크게 볼 수 있습니다'],x:[]},
+      i:['회칙 개정안 화면에서 아래로 당겨 새로고침해도 홈으로 나가지 않고 그 화면에 그대로 머뭅니다','회칙 개정 화면에서 당회 승인서를 바로 볼 수 있고, 누르면 크게 볼 수 있습니다'],x:['회칙 문서에서 「원본」을 누르면 앱으로 돌아올 수 없던 문제를 고치고, 「저장」 버튼으로 바꿨습니다']},
     {v:'v34',d:'2026/11/23',t:'당겨서 새로고침',
       f:['화면 맨 위에서 아래로 당겼다 놓으면 앱이 최신 화면으로 새로고침됩니다'],
       i:['새 업데이트가 올라오면 앱을 다시 열 때 자동으로 최신 화면이 뜹니다','날짜가 바뀐 뒤 처음 앱을 열면 자동으로 새로고침됩니다 (로그인·출석 기록은 그대로)','12월에는 주일에도 홈의 오늘의 성경 읽기(신약)가 이어집니다','12월 19일(토)은 창세기 48~49장을 읽고, 올해 마지막 토요일인 26일에 50장으로 창세기를 마칩니다','요한계시록을 마친 뒤(12/29~1/3) 성경 읽기는 잠시 쉬고, 2027년 1월 4일(월)에 다시 시작합니다'],x:[]},
@@ -3345,13 +3345,40 @@ if('serviceWorker' in navigator){
   pdfWrap.innerHTML='<div class="hkPdfBar"><button type="button" class="hkPdfBack" data-a="pdf-close"><i class="ti ti-arrow-left"></i>뒤로</button>'+
     '<div class="hkPdfTit" id="hkPdfTit"></div>'+
     '<button type="button" class="hkPdfAct" data-a="pdf-zoom" id="hkPdfZoom">확대</button>'+
-    '<a class="hkPdfAct" id="hkPdfOpen" href="#" target="_blank" rel="noopener">원본</a></div>'+
+    '<button type="button" class="hkPdfAct" data-a="pdf-save" id="hkPdfSave">저장</button></div>'+
     '<div class="hkPdfPages" id="hkPdfPages"></div>';
   var pdfOpen=false, pdfZoom=false;
+  /* 원본 파일로 바로 이동하면 설치한 앱에서는 앱 창이 파일로 바뀌어 돌아올 버튼이 없다(12/25).
+     그래서 이동하지 않고, 파일을 미리 받아 두었다가 휴대폰은 공유 창, PC는 내려받기로 저장한다. */
+  var saveHref='', saveFile=null;
+  function saveLabel(t){ var b=document.getElementById('hkPdfSave'); if(b) b.textContent=t; }
+  function prepSave(href){
+    saveHref=href||''; saveFile=null; saveLabel('준비 중');
+    var want=saveHref;
+    return fetch(want).then(function(r){ if(!r.ok) throw new Error(r.status); return r.blob(); }).then(function(bl){
+      if(want!==saveHref) return;
+      var nm=decodeURIComponent(want.replace(/\?.*$/,'').split('/').pop());
+      saveFile=new File([bl],nm,{type:/\.pdf$/i.test(nm)?'application/pdf':'image/jpeg'});
+      saveLabel('저장');
+    }).catch(function(){ if(want===saveHref) saveLabel('다시 받기'); });
+  }
+  function downloadFile(f){
+    var u=URL.createObjectURL(f), a=document.createElement('a');
+    a.href=u; a.download=f.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(u); },60000);
+  }
+  function savePdf(){
+    var f=saveFile;
+    if(!f){ if(document.getElementById('hkPdfSave').textContent==='다시 받기') prepSave(saveHref); return; }
+    var touch=window.matchMedia&&matchMedia('(pointer:coarse)').matches, can=false;
+    try{ can=touch&&!!navigator.share&&!!navigator.canShare&&navigator.canShare({files:[f]}); }catch(e){}
+    if(!can){ downloadFile(f); return; }
+    navigator.share({files:[f]}).catch(function(e){ if(!e||(e.name!=='AbortError'&&e.name!=='InvalidStateError')) downloadFile(f); });
+  }
   function renderPdf(i){
     var p=(HOECHIK.pdfs||[])[i]; if(!p) return;
     var tit=document.getElementById('hkPdfTit'); if(tit) tit.textContent=p.title||'전문 보기';
-    var a=document.getElementById('hkPdfOpen'); if(a) a.href=p.href||'#';
+    prepSave(p.href);
     var box=document.getElementById('hkPdfPages');
     if(box){
       box.innerHTML=pdfPages(p).map(function(src,j){
@@ -3389,6 +3416,7 @@ if('serviceWorker' in navigator){
     var b=e.target.closest && e.target.closest('[data-a]'); if(!b) return;
     var a=b.getAttribute('data-a');
     if(a==='pdf-close'){ e.preventDefault(); closePdf(); }
+    if(a==='pdf-save'){ e.preventDefault(); savePdf(); }
     if(a==='pdf-zoom'){ e.preventDefault(); pdfZoom=!pdfZoom; var box=document.getElementById('hkPdfPages'); if(box) box.classList.toggle('zoom', pdfZoom); var zb=document.getElementById('hkPdfZoom'); if(zb) zb.textContent=pdfZoom?'맞춤':'확대'; }
   });
   document.addEventListener('click',function(e){
