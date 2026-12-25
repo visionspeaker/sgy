@@ -930,7 +930,7 @@
       <div class="hkHero">
         <div class="hkK">2차 개정</div>
         <div class="hkT">12월 13일 임시총회에서 가결된 개정안</div>
-        <div class="hkS">12월 20일 당회 승인을 받아 12월 27일부터 시행할 예정이에요</div>
+        <div class="hkS">12월 20일 당회 승인을 받아 12월 27일부터 <span class="hkEff">시행할 예정이에요</span></div>
         <div class="hkD" id="hkDday"></div>
       </div>
       <a class="hkPdf hkOk" href="hoechik/중고등부_회칙_2차개정_당회승인서.jpg?v=261225" data-pdf="2" target="_blank" rel="noopener">
@@ -1223,7 +1223,7 @@
       <!-- 회칙 개정안: 지금은 홈 카드만 노출. 나중에 아카이브로 옮길 때 이 카드를 보이게 하고 #homeRuleTile을 숨긴다. -->
       <div class="tile tileRow" id="arcRule" onclick="go('rule')" style="display:none">
         <div class="ic" style="background:#f4d9d6;color:#b42318"><i class="ti ti-book-2"></i></div>
-        <div style="flex:1;min-width:0"><div class="nm">중고등부 회칙 2차 개정</div><div class="ds">12월 13일 임시총회 가결 · 12월 27일 시행 예정</div></div>
+        <div style="flex:1;min-width:0"><div class="nm">중고등부 회칙 2차 개정</div><div class="ds">12월 13일 임시총회 가결 · 12월 27일 <span class="hkEffS">시행 예정</span></div></div>
         <span class="archiveBadge" id="arcRuleBadge" style="background:#f4d9d6;color:#8f2d3a">보관</span>
       </div>
       <div class="tile tileRow" id="arcDaniel" onclick="go('daniel')" style="display:none">
@@ -3317,10 +3317,21 @@ if('serviceWorker' in navigator){
     }).join('');
   }
 
+  /* 시행일(2026-12-27)이 되면 「시행할 예정」을 「시행되고 있어요」로 바꾼다 */
+  function inEffect(now){ return (now||new Date())>=new Date(2026,11,27); }
+  function updateEff(){
+    const on=inEffect();
+    document.querySelectorAll('.hkEff').forEach(function(e){ e.textContent=on?'시행되고 있어요':'시행할 예정이에요'; });
+    document.querySelectorAll('.hkEffS').forEach(function(e){ e.textContent=on?'시행':'시행 예정'; });
+    document.querySelectorAll('#hkSummary li').forEach(function(li){
+      li.childNodes.forEach(function(n){ if(on&&n.nodeType===3&&n.nodeValue.indexOf('시행할 예정이에요')>=0) n.nodeValue=n.nodeValue.replace('시행할 예정이에요','시행되고 있어요'); });
+    });
+  }
   function updateDday(){
     const lab=ddayLabel();
     const b=document.getElementById('homeRuleBadge'); if(b) b.textContent=lab;
     const d=document.getElementById('hkDday'); if(d) d.textContent=lab;
+    updateEff();
   }
 
   let drawn=false;
@@ -3333,6 +3344,7 @@ if('serviceWorker' in navigator){
     const all=document.getElementById('hkAll'); if(all) all.innerHTML=allHTML();
     const pdfs=document.getElementById('hkPdfs'); if(pdfs) pdfs.innerHTML=pdfHTML();
     drawn=true;
+    updateEff();
   }
 
   window.__renderRule=function(){ if(window.__ruleVisible&&window.__ruleVisible()) render(); };
