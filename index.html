@@ -794,6 +794,11 @@
         </div>
         <i class="ti ti-building-church"></i>
       </div>
+      <div class="tile tileRow" id="homeWpTile" style="display:none" onclick="go('wpray')">
+        <div class="ic"><i class="ti ti-pray"></i></div>
+        <div style="flex:1;min-width:0"><div class="nm">겨울 수련회 30번 중보기도</div><div class="ds" id="homeWpDs">12/30(수)부터 하루 한 번</div></div>
+        <span id="homeWpBadge">1일차</span>
+      </div>
       <div class="tile tileRow" id="homeRuleTile" style="margin-top:12px;display:none;background:#fbf5f4;border-color:#efd3d0" onclick="go('rule')">
         <div class="ic" style="background:#f4d9d6;color:#b42318;font-size:23px"><i class="ti ti-book-2"></i></div>
         <div style="flex:1;min-width:0"><div class="nm">중고등부 회칙 2차 개정</div><div class="ds" id="homeRuleDs">12월 13일 임시총회 가결</div></div>
@@ -925,7 +930,7 @@
     </section>
 
     <section class="screen" id="s-rule">
-      <div class="dlBack" onclick="go('home')"><i class="ti ti-arrow-left"></i> 홈</div>
+      <div class="dlBack" onclick="go('archive')"><i class="ti ti-arrow-left"></i> 아카이브</div>
       <div class="sec-t">중고등부 회칙 2차 개정</div>
       <div class="hkHero">
         <div class="hkK">2차 개정</div>
@@ -1152,6 +1157,36 @@
       </div>
     </section>
 
+    <section class="screen" id="s-wpray">
+      <div class="dlBack" id="wpBack" onclick="go(window.__wpHome?'home':'archive')"><i class="ti ti-arrow-left"></i> <span>홈</span></div>
+      <div class="wpHero">
+        <h2>겨울 수련회를 위한<br>30번 중보기도</h2>
+        <div class="when">12/30(수)~1/28(목) · 하루 한 번</div>
+        <div class="wpLine" id="wpLine"></div>
+        <div class="wpBar"><i id="wpBar"></i></div>
+        <div class="wpNum"><span id="wpDay"></span><span><b id="wpCnt">0</b> / 30번</span></div>
+      </div>
+      <div class="wpCard"><h3>기도문</h3>
+      <div class="wpText">
+        <p>하나님 아버지, 감사합니다!<br>1월 29일(금)부터 30일(토)까지 진행되는 겨울 수련회를 위해서 기도합니다.</p>
+        <p>이번 수련회를 통해서 예비된 은혜를 부어 주시고, 우리 중고등부가 서로를 알아가며 친밀해지는 기회가 되도록 성령님께서 함께해 주세요.</p>
+        <p>저녁집회 말씀을 전하시는 한규석 전도사님과 찬양을 인도하는 BJ워십을 붙들어 주시고, 찬양과 기도, 선포되는 말씀을 통해서 성령의 능력이 나타나는 시간 되게 해 주세요.</p>
+        <p>개회예배와 폐회예배에서도 말씀을 전하시는 한규석 전도사님에게 힘을 더해 주시고, 예배 찬양을 인도하는 중고등부 찬양팀에게도 은혜를 부어 주셔서, 기쁨으로 준비하고 인도하도록 도와주세요.</p>
+        <p>수련회를 준비하시는 선생님들과 함께하셔서, 온전히 성령님의 인도하심만 의지해서 계획하고 준비할 수 있도록 붙들어 주세요.</p>
+        <p>계획하고, 준비하고, 진행되는 모든 과정 가운데 성령님께서 간섭하여 주셔서, 시작부터 끝까지 단 한 건의 사고 없이 은혜 가운데 마칠 수 있도록 우리를 보호해 주세요.</p>
+        <p>우리 중고등부가 이번 수련회에 함께 참여할 수 있도록 마음을 열어 주시고, 상황과 여건을 허락해 주셔서 함께할 수 있는 축복을 누리게 해 주세요.</p>
+        <p>우리의 기도를 들으시고 응답하실 것을 믿습니다.<br>살아계신 예수님의 이름으로 간절히 기도드립니다. 아멘!</p>
+      </div>
+        <button type="button" class="wpBtn" id="wpBtn"></button>
+        <div class="wpMsg" id="wpMsg" role="status"></div>
+      </div>
+      <div class="wpCard"><h3>기도 도장판</h3>
+        <div class="wpNote" id="wpNote"></div>
+        <div class="wpGrid" id="wpGrid"></div>
+        <div class="wpDday"><i class="ti ti-building-church"></i>겨울 수련회<span>1/29(금)~30(토) · 교회</span></div>
+      </div>
+    </section>
+
     <section class="screen" id="s-pray">
       <div class="dlBack" onclick="go('archive')"><i class="ti ti-arrow-left"></i> 아카이브</div>
       <div class="sec-t">중보기도 · <span id="prayDayT">18일차</span></div>
@@ -1220,11 +1255,17 @@
         <div style="flex:1;min-width:0"><div class="nm">2027 신약 도장판</div><div class="ds">하루 한 장 성경읽기 · 1/4(월) 시작</div></div>
         <span class="archiveBadge" style="background:#fde4e7;color:#a3263a">예정</span>
       </div>
-      <!-- 회칙 개정안: 지금은 홈 카드만 노출. 나중에 아카이브로 옮길 때 이 카드를 보이게 하고 #homeRuleTile을 숨긴다. -->
+      <!-- 회칙 2차 개정: 2026-12-27부터 홈에서 내리고 여기에 노출(__applyRuleGate) -->
       <div class="tile tileRow" id="arcRule" onclick="go('rule')" style="display:none">
         <div class="ic" style="background:#f4d9d6;color:#b42318"><i class="ti ti-book-2"></i></div>
         <div style="flex:1;min-width:0"><div class="nm">중고등부 회칙 2차 개정</div><div class="ds">12월 13일 임시총회 가결 · 12월 27일 <span class="hkEffS">시행 예정</span></div></div>
         <span class="archiveBadge" id="arcRuleBadge" style="background:#f4d9d6;color:#8f2d3a">보관</span>
+      </div>
+      <!-- 겨울 수련회 30번 중보기도: 1/29 0시에 홈에서 이리로 옮겨짐 -->
+      <div class="tile tileRow" id="arcWp" onclick="go('wpray')" style="display:none">
+        <div class="ic" style="background:#1b2350;color:#ffd37a"><i class="ti ti-pray"></i></div>
+        <div style="flex:1;min-width:0"><div class="nm">겨울 수련회 30번 중보기도</div><div class="ds">30일 중보기도 · 2026/12/30~2027/01/28</div></div>
+        <span class="archiveBadge">종료</span>
       </div>
       <div class="tile tileRow" id="arcDaniel" onclick="go('daniel')" style="display:none">
         <div class="ic" style="background:#e4dbff;color:#5b3fd6"><i class="ti ti-flame"></i></div>
@@ -1639,7 +1680,7 @@ window.__setRuleOpen=function(v){ window.__ruleOpen=!!v; try{ localStorage.setIt
 window.__ruleVisible=function(){ return !!window.__ruleOpen || !!window.__ruleRk; };
 window.__applyRuleGate=function(){
   var on=window.__ruleVisible();
-  var tile=document.getElementById('homeRuleTile');
+  var tile=document.getElementById('arcRule');   /* 12/27: 홈 카드(#homeRuleTile)는 숨긴 채 두고 아카이브에만 노출 */
   if(tile) tile.style.display=on?'':'none';
   if(!on){
     var cur=document.querySelector('.screen.on');
@@ -2423,6 +2464,9 @@ const CONTACT_API="https://script.google.com/macros/s/AKfycbwvVVB1-rTMOs7ZfICmjh
    헤더의 버전 칩은 맨 앞 항목에서 자동으로 가져온다. */
 (function(){
   const RELEASES=[
+    {v:'v39',d:'2026/12/27',t:'겨울 수련회 30번 중보기도',
+      f:['홈에서 겨울 수련회를 위한 30번 중보기도에 참여할 수 있습니다','한 번 기도할 때마다 기도 문장이 한 글자씩 켜집니다','1일차 도장은 지금 미리 찍을 수 있고, 12월 30일부터는 하루에 한 번 그날 도장을 찍습니다','로그인하면 도장이 저장돼 휴대폰을 바꿔도 그대로 남습니다'],
+      i:['중고등부 회칙 2차 개정은 아카이브로 옮겼습니다'],x:[]},
     {v:'v38',d:'2026/12/27',t:'2026 SGY Awards & 환송식 영상',
       f:['영상 탭에서 「2026 SGY Awards & 환송식」 영상을 볼 수 있습니다'],
       i:[],x:[]},
@@ -2724,6 +2768,12 @@ const CONTACT_API="https://script.google.com/macros/s/AKfycbwvVVB1-rTMOs7ZfICmjh
   if(homeDn) homeDn.style.display = dnLive ? '' : 'none';
   if(arcDn) arcDn.style.display = dnLive ? 'none' : '';
   if(dnHomeEnd){ const db=document.getElementById('arcDanielBadge'); if(db){ db.textContent='종료'; db.removeAttribute('style'); } }
+  /* 겨울 수련회 30번 중보기도: 12/27 공개, 1/29 0시부터 아카이브 '종료' */
+  window.__wpHome = now < new Date(2027,0,29,0,0,0);
+  const homeWp=document.getElementById('homeWpTile'), arcWp=document.getElementById('arcWp');
+  if(homeWp) homeWp.style.display = window.__wpHome ? '' : 'none';
+  if(arcWp) arcWp.style.display = window.__wpHome ? 'none' : '';
+  const wpb=document.querySelector('#wpBack span'); if(wpb) wpb.textContent = window.__wpHome ? '홈' : '아카이브';
   /* 아카이브 빈 상태: 표시 중인 아카이브 항목이 하나도 없을 때만 노출 */
   const arcEmpty=document.getElementById('archiveEmpty');
   const anyArc = !!document.getElementById('arcBible') || (arcCamp && arcCamp.style.display!=='none') || (arcSurvey && arcSurvey.style.display!=='none') || (arcPray && arcPray.style.display!=='none') || (arcThanks && arcThanks.style.display!=='none') || (arcGrade && arcGrade.style.display!=='none') || (arcMin && arcMin.style.display!=='none') || (arcDn && arcDn.style.display!=='none');
@@ -2732,7 +2782,7 @@ const CONTACT_API="https://script.google.com/macros/s/AKfycbwvVVB1-rTMOs7ZfICmjh
 
 /* ===== 메뉴 딥링크 (URL 라우팅) ===== */
 (function(){
-  const ROUTES=['home','pod','vid','more','attend','notice','camp','contact','enroll','pray','plan','archive','calendar','bible','survey','thanks','deeplink','backup','grade','release','ministry','cp','daniel','rule'];
+  const ROUTES=['home','pod','vid','more','attend','notice','camp','contact','enroll','pray','plan','archive','calendar','bible','survey','thanks','deeplink','backup','grade','release','ministry','cp','daniel','rule','wpray'];
   const EXT={
     bulletin:'https://vision153.notion.site/_250601-2026eda158ae8095999ac133933fd32a?pvs=4',
     map:'https://map.naver.com/p/search/송탄영광교회',
@@ -2784,7 +2834,8 @@ const CONTACT_API="https://script.google.com/macros/s/AKfycbwvVVB1-rTMOs7ZfICmjh
   const BASE=location.origin+location.pathname.replace(/[^/]*$/,'');
   const groups=[
     ['메인',[['홈','home'],['설교 팟캐스트','pod'],['유튜브 영상','vid'],['더보기','more']]],
-    ['여름 수련회',[['여름 수련회','camp'],['수련회 종료 감사 7일 기도','thanks'],['30번 중보기도','pray']]],
+    ['겨울 수련회',[['겨울 수련회 30번 중보기도','wpray']]],
+    ['여름 수련회',[['여름 수련회','camp'],['수련회 종료 감사 7일 기도','thanks'],['여름 수련회 30번 중보기도','pray']]],
     ['신앙·참여',[['중고등부 회칙 2차 개정','rule'],['2026 다니엘기도회','daniel'],['사역 신청','ministry'],['컴패션 구제/선교 사역','compassion'],['신급 교육 신청','grade'],['공지사항','notice'],['출석체크 도장깨기','attend'],['입회원서','enroll'],['문의하기','contact']]],
     ['정보·보관',[['연간계획','plan'],['보관함(아카이브)','archive'],['업데이트 기록','release']]],
     ['외부 링크',[['온라인 주보','bulletin'],['오시는 길','map'],['중고등부 유튜브','youtube'],['설교 팟캐스트(팟빵)','podbbang'],['인스타그램','insta'],['중고등부 밴드','band']]]
@@ -3964,7 +4015,7 @@ if('serviceWorker' in navigator){
 /* ===== 하위 화면: 뒤로가기 / 왼쪽 끝 스와이프 → 상위 화면 ===== */
 (function(){
   const main=document.querySelector('main'); if(!main)return;
-  const PARENT={camp:'archive',pray:'archive',thanks:'archive',survey:'archive',grade:'archive',ministry:(window.__ministryHome?'home':'archive'),daniel:(window.__dnHome?'home':'archive'),deeplink:'archive',notice:'archive',backup:'archive',cp:'more',plan:'more',enroll:'more',contact:'more',attend:'home',release:'home',rule:'home'};
+  const PARENT={camp:'archive',pray:'archive',thanks:'archive',survey:'archive',grade:'archive',ministry:(window.__ministryHome?'home':'archive'),daniel:(window.__dnHome?'home':'archive'),deeplink:'archive',notice:'archive',backup:'archive',cp:'more',plan:'more',enroll:'more',contact:'more',attend:'home',release:'home',rule:'archive',wpray:(window.__wpHome?'home':'archive')};
   window.__parentOf=function(s){ return PARENT[s]||''; };
   let sx=0,sy=0,armed=false,cur='';
   main.addEventListener('touchstart',function(e){
@@ -4191,6 +4242,8 @@ function copyYears(){ var y=new Date().getFullYear(); return y>2026?'2026–'+y:
   window.__dnUser=function(){ const a=lsGet(AK); return (a&&a.name)||''; };
   /* 신약 도장판 서버 저장: 토큰은 여기서만 붙임. 토큰이 무효면 로그아웃 처리 */
   window.__brSync=async function(name,add,del){ const a=lsGet(AK); if(!a||a.name!==name||!a.token) return {ok:false,error:'nologin'}; const r=await post({action:'dn_br',name:a.name,token:a.token,add:add,del:del}); if(r&&!r.ok&&r.error==='auth'){ const b=lsGet(AK); if(b&&b.token===a.token) lost(); } return r||{ok:false}; };
+  /* 겨울 수련회 30번 중보기도 도장: n이 없으면 조회만. 토큰은 여기서만 붙임 */
+  window.__wpSync=async function(name,n,on){ const a=lsGet(AK); if(!a||a.name!==name||!a.token) return {ok:false,error:'nologin'}; const o={action:'dn_wp',name:a.name,token:a.token}; if(n){ o.n=n; o.on=!!on; } const r=await post(o); if(r&&!r.ok&&r.error==='auth'){ const b=lsGet(AK); if(b&&b.token===a.token) lost(); } return r||{ok:false}; };
   /* 교사앱과 같은 주소(github.io)라 같은 브라우저면 교사앱 로그인 이름이 보인다 — 아이폰 홈 화면 앱끼리는 저장소가 달라 안 보임 */
   function tName(){ try{ const t=JSON.parse(localStorage.getItem('sgy_teacher_auth_v1')||'null'); return (t&&t.name)||''; }catch(e){ return ''; } }
   function wait(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
@@ -4287,7 +4340,7 @@ function copyYears(){ var y=new Date().getFullYear(); return y>2026?'2026–'+y:
     lsSet(AK,null); lsSet(MK,null); lsSet(SK,null); me=null; firstNote=false; role=t?'t':'s';
     panelClose(); refreshAll();
   }
-  function refreshAll(){ window.__ruleRk=!!(me&&me.rk); if(window.__applyRuleGate) window.__applyRuleGate(); accRender(); homeBadge(); attHint(); fillLoginName(); if(onScreen()) paint(); if(panelOpen) panelRender(); if(document.querySelector('#s-cp.on')&&window.__renderCp) window.__renderCp(); if(document.querySelector('#s-bible.on')&&window.__renderBible) window.__renderBible(); }
+  function refreshAll(){ window.__ruleRk=!!(me&&me.rk); if(window.__applyRuleGate) window.__applyRuleGate(); accRender(); homeBadge(); attHint(); fillLoginName(); if(onScreen()) paint(); if(panelOpen) panelRender(); if(document.querySelector('#s-cp.on')&&window.__renderCp) window.__renderCp(); if(document.querySelector('#s-bible.on')&&window.__renderBible) window.__renderBible(); if(window.__wpRefresh) window.__wpRefresh(); }
   /* 로그인하면 사역 신청·컴패션 답장의 빈 이름 칸을 로그인 이름으로 채움(고칠 수 있음) */
   function fillLoginName(){
     const n=window.__dnUser();
@@ -4519,12 +4572,13 @@ function copyYears(){ var y=new Date().getFullYear(); return y>2026?'2026–'+y:
   /* ── 헤더 계정 버튼 + 계정 창 ── */
   const panel=document.createElement('div'); panel.id='accPanel';
   (document.getElementById('app')||document.body).appendChild(panel);
+  const NICK={'강유석':'전싸님'};   /* 헤더 버튼에 이름 대신 쓸 별칭(12/27 전도사님 지시) */
   function initials(n){ n=String(n||''); return n.length>2?n.slice(-2):n; }
   function accRender(){
     if(!accBtn) return;
     const n=window.__dnUser(), t=me&&me.role==='t';
     accBtn.classList.toggle('in',!!n); accBtn.classList.toggle('tch',!!(n&&t)); accBtn.classList.toggle('open',panelOpen);
-    accBtn.innerHTML=n?'<span>'+esc(initials(n))+'</span>':'<i class="ti ti-user-circle"></i>';
+    accBtn.innerHTML=n?'<span'+(NICK[n]?' style="font-size:11.5px;letter-spacing:-.3px"':'')+'>'+esc(NICK[n]||initials(n))+'</span>':'<i class="ti ti-user-circle"></i>';
     accBtn.setAttribute('aria-label',n?n+' 계정':'로그인');
   }
   function panelRender(){
@@ -5040,6 +5094,126 @@ button.brTd{cursor:pointer}
   var _aa=afterActivate;
   afterActivate=function(s){ _aa(s); if(s==='bible'){ m=null; window.__renderBible(); } else hide(); };
   if(document.querySelector('#s-bible.on')) window.__renderBible();
+})();
+</script>
+<style>
+/* ===== 겨울 수련회 30번 중보기도 ===== */
+#s-wpray,#homeWpTile{--night:#1b2350;--night2:#34437f;--lamp:#ffd37a;--ember:#b45309}
+#s-wpray{--tx3:#77759a;word-break:keep-all}
+#s-wpray button{font-family:inherit}
+#s-wpray button:focus-visible{outline:3px solid #8fa2f0;outline-offset:2px}
+#s-wpray .wpHero{border-radius:20px;padding:20px 18px 18px;color:#fff;background:linear-gradient(170deg,var(--night),var(--night2))}
+#s-wpray .wpHero h2{font-size:20px;line-height:1.35;margin:0;font-weight:800;text-wrap:balance}
+#s-wpray .wpHero .when{font-size:13px;color:#cfd6f5;margin-top:6px;line-height:1.55}
+#s-wpray .wpLine{margin:20px 0 16px;font-weight:800;font-size:21px;line-height:1.62;letter-spacing:.01em}
+#s-wpray .wpLine span{color:#8492cb;transition:color .5s,text-shadow .5s}
+#s-wpray .wpLine span.on{color:var(--lamp);text-shadow:0 0 14px rgba(255,196,92,.55)}
+#s-wpray .wpLine small{display:block;font-size:12px;font-weight:500;color:#cfd6f5;letter-spacing:0;margin-top:4px}
+#s-wpray .wpBar{height:6px;border-radius:9px;background:rgba(255,255,255,.17);overflow:hidden}
+#s-wpray .wpBar i{display:block;height:100%;background:var(--lamp);border-radius:9px;transition:width .5s}
+#s-wpray .wpNum{display:flex;justify-content:space-between;font-size:13px;margin-top:9px;color:#e4e8fb}
+#s-wpray .wpNum b{color:var(--lamp);font-size:15px}
+#s-wpray .wpCard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:17px 16px;margin-top:12px}
+#s-wpray .wpCard h3{font-size:15px;margin:0;font-weight:800}
+#s-wpray .wpText{font-size:15px;line-height:1.85;color:#34325a;margin-top:12px}
+#s-wpray .wpText p{margin:0 0 14px}
+#s-wpray .wpText p:last-child{margin:0;font-weight:700;color:var(--tx)}
+#s-wpray .wpBtn{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--night);color:#fff;font-size:16px;font-weight:800;margin-top:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+#s-wpray .wpBtn i{color:var(--lamp);font-size:20px}
+#s-wpray .wpBtn.did{background:#fff3d9;color:#7a4a06}
+#s-wpray .wpBtn.did i{color:var(--ember)}
+#s-wpray .wpBtn:disabled{background:#e6e5f0;color:var(--tx2);cursor:default}
+#s-wpray .wpNote{font-size:13px;color:var(--tx2);line-height:1.6;margin:5px 0 14px}
+#s-wpray .wpGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+#s-wpray .wpC{aspect-ratio:1/1.12;border-radius:11px;border:1px solid var(--line);background:#f7f6fc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;font-size:12px;color:var(--tx3);cursor:pointer}
+#s-wpray .wpC b{font-size:16px;font-weight:800;color:var(--tx2);line-height:1.15}
+#s-wpray .wpC.fut{cursor:default;background:transparent}
+#s-wpray .wpC.fut b{color:#8987a6;font-weight:600}
+#s-wpray .wpC.miss{background:#fff;border:1.5px dashed #a9a4cf}
+#s-wpray .wpC.today{background:#fff8e8;border:2px solid #e2a02c;color:#7a4a06}
+#s-wpray .wpC.today b{color:#7a4a06}
+#s-wpray .wpC.on{background:var(--night);border-color:var(--night);color:#c3ccf0}
+#s-wpray .wpC.on b{color:var(--lamp);font-size:19px;text-shadow:0 0 10px rgba(255,196,92,.5)}
+#s-wpray .wpC.on.today{box-shadow:0 0 0 2px #fff,0 0 0 4px #e2a02c;border:0}
+#s-wpray .wpC.pop b{animation:wpPop .5s ease-out}
+@keyframes wpPop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.25)}100%{transform:none;opacity:1}}
+#s-wpray .wpDday{display:flex;align-items:center;gap:10px;margin-top:12px;border-radius:12px;background:#eef0fb;padding:12px 13px;font-size:14px;font-weight:700}
+#s-wpray .wpDday i{font-size:20px;color:var(--night2)}
+#s-wpray .wpDday span{margin-left:auto;font-size:13px;color:var(--tx2);font-weight:600}
+#s-wpray .wpBtn:disabled{opacity:1}
+#s-wpray .wpMsg{font-size:13px;line-height:1.6;color:#b42318;text-align:center}
+#s-wpray .wpMsg:not(:empty){margin-top:10px}
+#homeWpTile{margin-top:12px;background:linear-gradient(120deg,var(--night),var(--night2));border-color:var(--night)}
+#homeWpTile .ic{background:rgba(255,211,122,.16);color:var(--lamp);font-size:24px}
+#homeWpTile .nm{color:#fff}
+#homeWpTile .ds{color:#cfd6f5}
+#homeWpBadge{flex:none;background:var(--lamp);color:#4a2d02;font-size:11.5px;font-weight:800;border-radius:999px;padding:5px 11px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){#s-wpray *{animation:none!important;transition:none!important}}
+</style>
+<script>
+/* ===== 겨울 수련회 30번 중보기도 (12/30~1/28) =====
+   도장은 그날 칸 하나만(놓친 날은 못 찍음). 12/29까지는 1일차를 미리 찍을 수 있음(전도사님 지시 12/27).
+   로그인해야 찍히고 비공개 시트 '겨울중보기도' 탭에 저장(서버 dn_wp가 날짜를 다시 확인). 이 폰의 사본은 화면을 빨리 그리는 용도 */
+(function(){
+  var S='기도하는한사람이기도없는한민족보다강하다힘써참여하게해주세요', L=['기도하는 한 사람이','기도 없는 한 민족보다 강하다','힘써 참여하게 해 주세요'];
+  var KEY='sgy_wpray27_v1', who='', done=[], busy=false, pop=0, msg='', seq=0;
+  function el(i){ return document.getElementById(i); }
+  function rd(){ try{ return JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ return {}; } }
+  function keep(u,l){ var a=rd(); a[u]=l; try{ localStorage.setItem(KEY,JSON.stringify(a)); }catch(e){} }
+  /* 한국 날짜 기준: 12/30=1 … 1/28=30 */
+  function dayNo(){ return Math.floor((Date.now()+9*36e5)/864e5)-Date.UTC(2026,11,29)/864e5; }
+  function openDay(){ var d=dayNo(); return d<1?1:d>30?0:d; }
+  function md(n){ var d=new Date(Date.UTC(2026,11,29+n)); return (d.getUTCMonth()+1)+'/'+d.getUTCDate(); }
+  function has(n){ return done.indexOf(n)>=0; }
+  function onS(){ return !!document.querySelector('#s-wpray.on'); }
+  function load(){ var u=(window.__dnUser&&window.__dnUser())||''; if(u!==who){ who=u; msg=''; } done=who?(rd()[who]||[]):[]; }
+  function home(){
+    var o=openDay(), pre=dayNo()<1, b=el('homeWpBadge'), t=el('homeWpDs'); if(!b||!t) return;
+    b.textContent=o?o+'일차':'종료';
+    t.textContent=!who?(pre?'1일차 도장, 지금 찍을 수 있어요':'매일 함께 기도해요 · 하루 한 번'):has(o)?(pre?'1일차 완료 · 12/30(수)에 시작해요':'오늘 기도 완료 · '+done.length+'/30번'):(pre?'1일차 도장, 지금 찍을 수 있어요':'오늘 기도 전이에요 · '+done.length+'/30번');
+  }
+  function draw(){
+    home(); if(!el('wpGrid')) return;
+    var o=openDay(), pre=dayNo()<1, c=done.length, did=o&&has(o), i=0, g=el('wpGrid'), b=el('wpBtn');
+    el('wpLine').innerHTML=L.map(function(l){ return l.split('').map(function(ch){ return ch===' '?' ':'<span class="'+(has(++i)?'on':'')+'">'+ch+'</span>'; }).join(''); }).join('<br>')+'<small>'+(c>=30?'30글자에 모두 불이 켜졌어요. 수련회에서 만나요!':'한 번 기도할 때마다 한 글자씩 불이 켜져요.')+'</small>';
+    el('wpBar').style.width=(c/30*100)+'%'; el('wpCnt').textContent=c;
+    el('wpDay').textContent=pre?'12/30(수) 시작 · 1일차 미리 열림':o?'오늘 '+md(o)+' · '+o+'일차':'기도 기간이 끝났어요';
+    b.className='wpBtn'+(did?' did':''); b.disabled=!o;
+    b.innerHTML=!o?'기도 기간이 끝났어요':!who?'<i class="ti ti-login"></i>로그인하고 도장 찍기':did?'<i class="ti ti-check"></i>'+(pre?'1일차 기도했어요':'오늘 기도했어요'):'<i class="ti ti-flame"></i>기도하고 '+(pre?'1일차 ':'')+'도장 찍기';
+    el('wpMsg').textContent=msg;
+    el('wpNote').textContent=!o?'함께 기도해 주셔서 고맙습니다.':(!who?'로그인하면 도장을 찍을 수 있고, 휴대폰을 바꿔도 그대로 남아요. ':'')+(pre?'1일차는 지금 미리 찍을 수 있어요. 12월 30일(수)부터는 하루에 한 번, 그날 칸만 찍을 수 있어요.':'하루에 한 번, 오늘 칸만 찍을 수 있어요.')+(who?' 잘못 찍었으면 한 번 더 누르세요.':'');
+    g.innerHTML='';
+    for(var n=1;n<=30;n++){ var e=document.createElement('button'), h=has(n), t=n===o; e.type='button';
+      e.className='wpC'+(h?' on':n>o&&o?' fut':'')+(t?' today':'')+(pop===n?' pop':'');
+      e.innerHTML='<b>'+(h?S.charAt(n-1):n)+'</b>'+md(n); e.disabled=!t;
+      e.setAttribute('aria-label',n+'일차 '+md(n)+(h?' 기도함':t?' 도장 찍기':n>o&&o?' 아직':' 안 찍음'));
+      if(t) e.onclick=tap; g.appendChild(e); }
+    pop=0;
+  }
+  async function tap(){
+    var o=openDay(); if(!o||busy) return;
+    if(!who){ setTimeout(function(){ var a=el('accBtn'); if(a) a.click(); },0); return; }
+    var u=who, on=!has(o), old=done.slice(), r=null; busy=true; seq++; msg='';
+    done=on?done.concat(o):done.filter(function(x){ return x!==o; }); if(on) pop=o; draw();
+    try{ r=await window.__wpSync(u,o,on); }catch(e){}
+    busy=false;
+    if(r&&r.ok&&Array.isArray(r.done)){ keep(u,r.done); if(who===u) done=r.done; }
+    else if(who===u){ done=old; msg=r&&r.error==='closed'?'날짜가 바뀌었어요. 화면을 새로고침해 주세요.':'저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; }
+    draw();
+  }
+  async function pull(){
+    if(!who||busy||!window.__wpSync) return; var u=who, my=++seq, r=null;
+    try{ r=await window.__wpSync(u); }catch(e){}
+    if(my!==seq||busy||!r||!r.ok||!Array.isArray(r.done)) return;
+    keep(u,r.done); if(who===u&&done.join()!==r.done.join()){ done=r.done; draw(); }
+  }
+  /* 로그인/로그아웃 뒤: 이 폰에 사본이 없으면 홈 카드용으로 한 번 받아 옴 */
+  window.__wpRefresh=function(){ load(); draw(); if(who&&(onS()||!rd()[who])) pull(); };
+  el('wpBtn').onclick=tap;
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'){ load(); draw(); if(onS()) pull(); } });
+  var _aa=afterActivate;
+  afterActivate=function(s){ _aa(s); if(s==='wpray'){ msg=''; load(); draw(); pull(); } else if(s==='home'){ load(); home(); } };
+  window.__wpRefresh();
 })();
 </script>
 </body>
