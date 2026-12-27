@@ -1770,6 +1770,21 @@ function mixAppVids(items,hasMore){
   });
   return out;
 }
+/* 순서 직접 지정: [옮길 영상, 이 영상 바로 아래로] */
+const VID_AFTER=[
+  ['ExQpSMj_K2g','sguCn6Hajls'], /* 12/27 주일예배 → 오늘의 단신 아래 */
+  ['jWAY5P6wHME','sguCn6Hajls']
+];
+function vidIdOf(it){const s=it.snippet||{};return (s.resourceId&&s.resourceId.videoId)||"";}
+function orderVids(items){
+  const out=items.slice(), at=function(id){return out.findIndex(function(it){return vidIdOf(it)===id;});};
+  VID_AFTER.forEach(function(p){
+    if(at(p[0])<0||at(p[1])<0)return;
+    const it=out.splice(at(p[0]),1)[0];
+    out.splice(at(p[1])+1,0,it);
+  });
+  return out;
+}
 function vcardHTML(items){
   return items.map(function(it){
     const s=it.snippet||{};
@@ -1798,8 +1813,11 @@ function loadVideos(){
   ytPageToken=null; ytLoadingMore=false; ytSeen={}; appVidLeft=APP_VIDS.slice();
   fetchT(ytApi(null),9000).then(function(r){return r.json();}).then(function(j){
     if(!(j.items||[]).length)throw new Error("empty");
-    const items=dedupeVids(mixAppVids(j.items,!!j.nextPageToken));
+    const items=orderVids(dedupeVids(mixAppVids(j.items,!!j.nextPageToken)));
     box.innerHTML=vcardHTML(items);
+    /* 큰 화면도 목록 맨 위 영상으로(그사이 다른 영상을 눌렀으면 그대로) */
+    const pl=document.getElementById('ytmain'), top=vidIdOf(items[0]);
+    if(top&&pl.src.indexOf('/embed/videoseries')>0)pl.src="https://www.youtube.com/embed/"+top+"?list="+CH+"&rel=0";
     ytPageToken=j.nextPageToken||null;
     setVidMore(!!ytPageToken);
   }).catch(function(){
@@ -1811,7 +1829,7 @@ function loadMoreVid(){
   if(ytLoadingMore||!ytPageToken)return; ytLoadingMore=true;
   const btn=document.getElementById('vidMoreBtn'); if(btn){btn.disabled=true; btn.textContent="불러오는 중…";}
   fetchT(ytApi(ytPageToken),9000).then(function(r){return r.json();}).then(function(j){
-    const items=dedupeVids(mixAppVids(j.items,!!j.nextPageToken));
+    const items=orderVids(dedupeVids(mixAppVids(j.items,!!j.nextPageToken)));
     document.getElementById('vid-list').insertAdjacentHTML('beforeend',vcardHTML(items));
     ytPageToken=j.nextPageToken||null; ytLoadingMore=false;
     setVidMore(!!ytPageToken);
