@@ -1711,6 +1711,24 @@ function dedupeVids(items){
   });
   return out;
 }
+/* 앱에서만 보이는 영상: 유튜브에 '일부 공개'로 올린 영상(채널 목록·검색에는 안 나옴). d = 올린 시각(UTC) */
+const APP_VIDS=[
+  {id:'utuBNNRkQGo',t:'2026 SGY Awards & 환송식',d:'2026-12-27T03:30:00Z'}
+];
+let appVidLeft=[];
+function appVidItem(v){return {snippet:{title:v.t,publishedAt:v.d,resourceId:{videoId:v.id}}};}
+/* 채널 영상 사이에 날짜순으로 끼워 넣기. 이번 쪽보다 오래된 것은 다음 쪽으로 넘김 */
+function mixAppVids(items,hasMore){
+  const out=(items||[]).slice(), at=function(it){return (it.snippet&&it.snippet.publishedAt)||'';};
+  const last=out.length?at(out[out.length-1]):'';
+  appVidLeft=appVidLeft.filter(function(v){
+    if(hasMore&&v.d<last)return true;
+    let i=out.findIndex(function(it){return at(it)<v.d;});
+    out.splice(i<0?out.length:i,0,appVidItem(v));
+    return false;
+  });
+  return out;
+}
 function vcardHTML(items){
   return items.map(function(it){
     const s=it.snippet||{};
@@ -1720,7 +1738,7 @@ function vcardHTML(items){
     const et=String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
     const th=(s.thumbnails&&(s.thumbnails.medium||s.thumbnails.default))||{};
     const img=th.url||("https://i.ytimg.com/vi/"+id+"/mqdefault.jpg");
-    return '<div class="vcard" onclick="playVid(\''+id+'\')"><img src="'+img+'" alt=""><div><div class="vt">'+et+'</div><div class="vd">'+dt+'</div></div></div>';
+    return '<div class="vcard" onclick="playVid(\''+id+'\')"><img src="'+img+'" alt="" onerror="this.onerror=null;this.src=\'icon-192.png\'"><div><div class="vt">'+et+'</div><div class="vd">'+dt+'</div></div></div>';
   }).join('');
 }
 function setVidMore(hasMore){
@@ -1736,15 +1754,15 @@ function loadVideos(){
   document.getElementById('ytmain').src="https://www.youtube.com/embed/videoseries?list="+CH+"&rel=0";
   const box=document.getElementById('vid-list');
   box.innerHTML='<div class="loq">지난 영상을 불러오는 중…</div>';
-  ytPageToken=null; ytLoadingMore=false; ytSeen={};
+  ytPageToken=null; ytLoadingMore=false; ytSeen={}; appVidLeft=APP_VIDS.slice();
   fetchT(ytApi(null),9000).then(function(r){return r.json();}).then(function(j){
-    const items=dedupeVids(j.items);
-    if(!items.length)throw new Error("empty");
+    if(!(j.items||[]).length)throw new Error("empty");
+    const items=dedupeVids(mixAppVids(j.items,!!j.nextPageToken));
     box.innerHTML=vcardHTML(items);
     ytPageToken=j.nextPageToken||null;
     setVidMore(!!ytPageToken);
   }).catch(function(){
-    box.innerHTML='<div style="text-align:center;padding:18px 8px"><div style="font-size:13px;color:var(--tx2);line-height:1.7">지난 영상 목록을 바로 불러오지 못했어요.</div></div>';
+    box.innerHTML=vcardHTML(APP_VIDS.map(appVidItem))+'<div style="text-align:center;padding:18px 8px"><div style="font-size:13px;color:var(--tx2);line-height:1.7">지난 영상 목록을 바로 불러오지 못했어요.</div></div>';
     setVidMore(false);
   });
 }
@@ -1752,7 +1770,7 @@ function loadMoreVid(){
   if(ytLoadingMore||!ytPageToken)return; ytLoadingMore=true;
   const btn=document.getElementById('vidMoreBtn'); if(btn){btn.disabled=true; btn.textContent="불러오는 중…";}
   fetchT(ytApi(ytPageToken),9000).then(function(r){return r.json();}).then(function(j){
-    const items=dedupeVids(j.items);
+    const items=dedupeVids(mixAppVids(j.items,!!j.nextPageToken));
     document.getElementById('vid-list').insertAdjacentHTML('beforeend',vcardHTML(items));
     ytPageToken=j.nextPageToken||null; ytLoadingMore=false;
     setVidMore(!!ytPageToken);
@@ -2405,6 +2423,9 @@ const CONTACT_API="https://script.google.com/macros/s/AKfycbwvVVB1-rTMOs7ZfICmjh
    헤더의 버전 칩은 맨 앞 항목에서 자동으로 가져온다. */
 (function(){
   const RELEASES=[
+    {v:'v38',d:'2026/12/27',t:'2026 SGY Awards & 환송식 영상',
+      f:['영상 탭에서 「2026 SGY Awards & 환송식」 영상을 볼 수 있습니다'],
+      i:[],x:[]},
     {v:'v37',d:'2026/12/22',t:'2027년 1~3월 연간계획',
       f:['연간계획에서 2026년 12월부터 2027년 3월까지의 일정을 볼 수 있습니다'],
       i:[],x:[]},
