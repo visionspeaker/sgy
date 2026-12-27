@@ -1770,18 +1770,18 @@ function mixAppVids(items,hasMore){
   });
   return out;
 }
-/* 순서 직접 지정: [옮길 영상, 이 영상 바로 아래로] */
-const VID_AFTER=[
-  ['ExQpSMj_K2g','sguCn6Hajls'], /* 12/27 주일예배 → 오늘의 단신 아래 */
-  ['jWAY5P6wHME','sguCn6Hajls']
-];
+/* 주일예배 영상은 같은 날짜 '오늘의 단신' 바로 아래로(예배 영상을 새벽에 다시 올려 맨 위로 오는 것 방지) */
 function vidIdOf(it){const s=it.snippet||{};return (s.resourceId&&s.resourceId.videoId)||"";}
+function vidTitleOf(it){return String((it.snippet&&it.snippet.title)||"");}
 function orderVids(items){
-  const out=items.slice(), at=function(id){return out.findIndex(function(it){return vidIdOf(it)===id;});};
-  VID_AFTER.forEach(function(p){
-    if(at(p[0])<0||at(p[1])<0)return;
-    const it=out.splice(at(p[0]),1)[0];
-    out.splice(at(p[1])+1,0,it);
+  const out=items.slice();
+  items.forEach(function(it){
+    const m=vidTitleOf(it).match(/^\s*20(\d\d)\.\s*(\d\d?)\.\s*(\d\d?)\D.*주일\s*예배/); if(!m)return;
+    const key=m[1]+m[2].padStart(2,'0')+m[3].padStart(2,'0');
+    const isNews=function(x){const t=vidTitleOf(x);return /오늘의\s*단신/.test(t)&&t.indexOf(key)>=0;};
+    if(!out.some(isNews))return;
+    out.splice(out.indexOf(it),1);
+    out.splice(out.findIndex(isNews)+1,0,it);
   });
   return out;
 }
