@@ -1166,6 +1166,12 @@
         <div class="wpBar"><i id="wpBar"></i></div>
         <div class="wpNum"><span id="wpDay"></span><span><b id="wpCnt">0</b> / 30번</span></div>
       </div>
+      <div class="wpCard wpGate" id="wpGate">
+        <i class="ti ti-lock"></i>
+        <h3>로그인하고 함께 기도해요</h3>
+        <p id="wpGateP"></p>
+        <button type="button" class="wpBtn" id="wpGateBtn"><i class="ti ti-login"></i>로그인하기</button>
+      </div>
       <div class="wpCard"><h3>기도문</h3>
       <div class="wpText">
         <p>하나님 아버지, 감사합니다!<br>1월 29일(금)부터 30일(토)까지 진행되는 겨울 수련회를 위해서 기도합니다.</p>
@@ -2483,7 +2489,7 @@ const CONTACT_API="https://script.google.com/macros/s/AKfycbwvVVB1-rTMOs7ZfICmjh
 (function(){
   const RELEASES=[
     {v:'v39',d:'2026/12/27',t:'겨울 수련회 30번 중보기도',
-      f:['홈에서 겨울 수련회를 위한 30번 중보기도에 참여할 수 있습니다','한 번 기도할 때마다 기도 문장이 한 글자씩 켜집니다','1일차 도장은 지금 미리 찍을 수 있고, 12월 30일부터는 하루에 한 번 그날 도장을 찍습니다','로그인하면 도장이 저장돼 휴대폰을 바꿔도 그대로 남습니다'],
+      f:['홈에서 겨울 수련회를 위한 30번 중보기도에 참여할 수 있습니다','한 번 기도할 때마다 기도 문장이 한 글자씩 켜집니다','1일차 도장은 지금 미리 찍을 수 있고, 12월 30일부터는 하루에 한 번 그날 도장을 찍습니다','로그인한 사람만 참여할 수 있고, 휴대폰을 바꿔도 도장이 그대로 남습니다'],
       i:['중고등부 회칙 2차 개정은 아카이브로 옮겼습니다'],x:[]},
     {v:'v38',d:'2026/12/27',t:'2026 SGY Awards & 환송식 영상',
       f:['영상 탭에서 「2026 SGY Awards & 환송식」 영상을 볼 수 있습니다'],
@@ -5167,6 +5173,13 @@ button.brTd{cursor:pointer}
 #s-wpray .wpBtn:disabled{opacity:1}
 #s-wpray .wpMsg{font-size:13px;line-height:1.6;color:#b42318;text-align:center}
 #s-wpray .wpMsg:not(:empty){margin-top:10px}
+/* 로그인 전(.wpOut): 제목·기간과 로그인 안내만 보임 */
+#s-wpray .wpGate{display:none;text-align:center;padding:26px 18px 20px}
+#s-wpray .wpGate>i{font-size:34px;color:var(--night2)}
+#s-wpray .wpGate h3{font-size:17px;margin-top:8px}
+#s-wpray .wpGate p{font-size:14px;line-height:1.65;color:var(--tx2);margin:8px 0 4px}
+#s-wpray.wpOut .wpCard:not(.wpGate),#s-wpray.wpOut .wpLine,#s-wpray.wpOut .wpBar,#s-wpray.wpOut .wpNum{display:none}
+#s-wpray.wpOut .wpGate{display:block}
 #homeWpTile{margin-top:12px;background:linear-gradient(120deg,var(--night),var(--night2));border-color:var(--night)}
 #homeWpTile .ic{background:rgba(255,211,122,.16);color:var(--lamp);font-size:24px}
 #homeWpTile .nm{color:#fff}
@@ -5194,18 +5207,20 @@ button.brTd{cursor:pointer}
   function home(){
     var o=openDay(), pre=dayNo()<1, b=el('homeWpBadge'), t=el('homeWpDs'); if(!b||!t) return;
     b.textContent=o?o+'일차':'종료';
-    t.textContent=!who?(pre?'1일차 도장, 지금 찍을 수 있어요':'매일 함께 기도해요 · 하루 한 번'):has(o)?(pre?'1일차 완료 · 12/30(수)에 시작해요':'오늘 기도 완료 · '+done.length+'/30번'):(pre?'1일차 도장, 지금 찍을 수 있어요':'오늘 기도 전이에요 · '+done.length+'/30번');
+    t.textContent=!who?(o?'로그인하고 함께 기도해요':'로그인하면 내 기록을 볼 수 있어요'):has(o)?(pre?'1일차 완료 · 12/30(수)에 시작해요':'오늘 기도 완료 · '+done.length+'/30번'):(pre?'1일차 도장, 지금 찍을 수 있어요':'오늘 기도 전이에요 · '+done.length+'/30번');
   }
   function draw(){
     home(); if(!el('wpGrid')) return;
+    el('s-wpray').classList.toggle('wpOut',!who);
+    el('wpGateP').innerHTML=openDay()?'기도문을 보고 도장을 찍으려면 로그인이 필요해요.<br>처음이면 이름과 숫자 4자리만 정하면 돼요.':'기도 기간이 끝났어요.<br>로그인하면 내 기도 기록을 볼 수 있어요.';
     var o=openDay(), pre=dayNo()<1, c=done.length, did=o&&has(o), i=0, g=el('wpGrid'), b=el('wpBtn');
     el('wpLine').innerHTML=L.map(function(l){ return l.split('').map(function(ch){ return ch===' '?' ':'<span class="'+(has(++i)?'on':'')+'">'+ch+'</span>'; }).join(''); }).join('<br>')+'<small>'+(c>=30?'30글자에 모두 불이 켜졌어요. 수련회에서 만나요!':'한 번 기도할 때마다 한 글자씩 불이 켜져요.')+'</small>';
     el('wpBar').style.width=(c/30*100)+'%'; el('wpCnt').textContent=c;
     el('wpDay').textContent=pre?'12/30(수) 시작 · 1일차 미리 열림':o?'오늘 '+md(o)+' · '+o+'일차':'기도 기간이 끝났어요';
     b.className='wpBtn'+(did?' did':''); b.disabled=!o;
-    b.innerHTML=!o?'기도 기간이 끝났어요':!who?'<i class="ti ti-login"></i>로그인하고 도장 찍기':did?'<i class="ti ti-check"></i>'+(pre?'1일차 기도했어요':'오늘 기도했어요'):'<i class="ti ti-flame"></i>기도하고 '+(pre?'1일차 ':'')+'도장 찍기';
+    b.innerHTML=!o?'기도 기간이 끝났어요':did?'<i class="ti ti-check"></i>'+(pre?'1일차 기도했어요':'오늘 기도했어요'):'<i class="ti ti-flame"></i>기도하고 '+(pre?'1일차 ':'')+'도장 찍기';
     el('wpMsg').textContent=msg;
-    el('wpNote').textContent=!o?'함께 기도해 주셔서 고맙습니다.':(!who?'로그인하면 도장을 찍을 수 있고, 휴대폰을 바꿔도 그대로 남아요. ':'')+(pre?'1일차는 지금 미리 찍을 수 있어요. 12월 30일(수)부터는 하루에 한 번, 그날 칸만 찍을 수 있어요.':'하루에 한 번, 오늘 칸만 찍을 수 있어요.')+(who?' 잘못 찍었으면 한 번 더 누르세요.':'');
+    el('wpNote').textContent=!o?'함께 기도해 주셔서 고맙습니다.':(pre?'1일차는 지금 미리 찍을 수 있어요. 12월 30일(수)부터는 하루에 한 번, 그날 칸만 찍을 수 있어요.':'하루에 한 번, 오늘 칸만 찍을 수 있어요.')+(who?' 잘못 찍었으면 한 번 더 누르세요.':'');
     g.innerHTML='';
     for(var n=1;n<=30;n++){ var e=document.createElement('button'), h=has(n), t=n===o; e.type='button';
       e.className='wpC'+(h?' on':n>o&&o?' fut':'')+(t?' today':'')+(pop===n?' pop':'');
@@ -5216,7 +5231,7 @@ button.brTd{cursor:pointer}
   }
   async function tap(){
     var o=openDay(); if(!o||busy) return;
-    if(!who){ setTimeout(function(){ var a=el('accBtn'); if(a) a.click(); },0); return; }
+    if(!who){ draw(); return; }
     var u=who, on=!has(o), old=done.slice(), r=null; busy=true; seq++; msg='';
     done=on?done.concat(o):done.filter(function(x){ return x!==o; }); if(on) pop=o; draw();
     try{ r=await window.__wpSync(u,o,on); }catch(e){}
@@ -5234,6 +5249,7 @@ button.brTd{cursor:pointer}
   /* 로그인/로그아웃 뒤: 이 폰에 사본이 없으면 홈 카드용으로 한 번 받아 옴 */
   window.__wpRefresh=function(){ load(); draw(); if(who&&(onS()||!rd()[who])) pull(); };
   el('wpBtn').onclick=tap;
+  el('wpGateBtn').onclick=function(){ setTimeout(function(){ var a=el('accBtn'); if(a) a.click(); },0); };
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'){ load(); draw(); if(onS()) pull(); } });
   var _aa=afterActivate;
   afterActivate=function(s){ _aa(s); if(s==='wpray'){ msg=''; load(); draw(); pull(); } else if(s==='home'){ load(); home(); } };
