@@ -1779,6 +1779,10 @@ function mixAppVids(items,hasMore){
 /* 주일예배 영상은 같은 날짜 '오늘의 단신' 바로 아래로(예배 영상을 새벽에 다시 올려 맨 위로 오는 것 방지) */
 function vidIdOf(it){const s=it.snippet||{};return (s.resourceId&&s.resourceId.videoId)||"";}
 function vidTitleOf(it){return String((it.snippet&&it.snippet.title)||"");}
+/* 순서 직접 지정: [옮길 영상, 이 영상 바로 위로] */
+const VID_ABOVE=[
+  ['YCbbUD49vCo','ELKSxMTcfq0'] /* 성탄전야제 공식 영상(12/29 공개 전환) → VIP석 직캠 위 */
+];
 function orderVids(items){
   const out=items.slice();
   items.forEach(function(it){
@@ -1788,6 +1792,12 @@ function orderVids(items){
     if(!out.some(isNews))return;
     out.splice(out.indexOf(it),1);
     out.splice(out.findIndex(isNews)+1,0,it);
+  });
+  VID_ABOVE.forEach(function(p){
+    const at=function(id){return out.findIndex(function(it){return vidIdOf(it)===id;});};
+    if(at(p[0])<0||at(p[1])<0)return;
+    const it=out.splice(at(p[0]),1)[0];
+    out.splice(at(p[1]),0,it);
   });
   return out;
 }
