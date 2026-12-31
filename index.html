@@ -740,6 +740,7 @@
 .sccGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 .sccWeeks{display:flex;flex-direction:column;gap:4px;margin:0 -8px}
 .sccDow{margin:0 -8px 4px}
+#s-calendar{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;overflow-x:clip}
 .sccDow div{text-align:center;font-size:12px;font-weight:700;color:var(--tx3);padding:3px 0}
 .sccC{min-height:92px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:5px 3px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:0}
 .sccC.empty{background:transparent;border-color:transparent;cursor:default}
@@ -2498,6 +2499,9 @@ const CONTACT_API="https://script.google.com/macros/s/AKfycbwvVVB1-rTMOs7ZfICmjh
    헤더의 버전 칩은 맨 앞 항목에서 자동으로 가져온다. */
 (function(){
   const RELEASES=[
+    {v:'v41',d:'2026/12/31',t:'학사일정 달력 넘기기',
+      f:[],
+      i:['학사일정에서 달력을 왼쪽으로 밀면 다음 달, 오른쪽으로 밀면 이전 달로 넘어갑니다'],x:[]},
     {v:'v40',d:'2026/12/29',t:'2027 상반기 신급 교육 신청',
       f:['1월 3일(주일)부터 16일(토)까지 앱에서 2027 상반기 신급 교육(학습 · 세례 · 입교)을 신청할 수 있습니다','신청 카드는 1월 2일 오전 9시부터 홈에 나타나고, 그 전에는 아카이브에서 내용을 미리 볼 수 있습니다'],
       i:[],x:[]},
@@ -4935,12 +4939,55 @@ function copyYears(){ var y=new Date().getFullYear(); return y>2026?'2026–'+y:
   function scrollToDay(){
     var box=root.querySelector('.sccDay'); if(box){ var top=box.getBoundingClientRect().top; if(top>window.innerHeight-120) box.scrollIntoView({block:'nearest',behavior:'smooth'}); }
   }
+  function moveMonth(n){
+    st.m+=n; if(st.m<0){st.m=11;st.y--;} if(st.m>11){st.m=0;st.y++;}
+    clampSel(); render();
+  }
+  /* 좌우 스와이프로 달 넘기기: 왼쪽으로 밀면 다음 달, 오른쪽으로 밀면 이전 달.
+     화면 양끝 24px(휴대폰 뒤로 가기)·학교 필터·확대해서 보는 중·두 손가락은 제외 */
+  function bindSwipe(){
+    var sx=0,sy=0,dx=0,axis='none';
+    function wk(){ return root.querySelector('.sccWeeks'); }
+    function put(x,anim){ var w=wk(); if(!w) return; w.style.transition=anim?'transform .2s ease-out,opacity .2s ease-out':'none'; w.style.transform=x?'translateX('+x+'px)':''; w.style.opacity=x?String(Math.max(.35,1-Math.abs(x)/420)):''; }
+    root.addEventListener('touchstart',function(e){
+      if(axis==='x') put(0,true);
+      axis='none'; dx=0;
+      if(e.touches.length!==1||!data||!wk()||e.target.closest('.sccFil')) return;
+      if(window.visualViewport&&window.visualViewport.scale>1.05) return;
+      sx=e.touches[0].clientX; sy=e.touches[0].clientY;
+      if(sx<24||sx>window.innerWidth-24) return;
+      axis=null;
+    },{passive:true});
+    root.addEventListener('touchmove',function(e){
+      if(axis==='none') return;
+      if(e.touches.length!==1){ if(axis==='x') put(0,true); axis='none'; return; }
+      var x=e.touches[0].clientX-sx, y=e.touches[0].clientY-sy;
+      if(axis===null){
+        if(Math.abs(x)<8&&Math.abs(y)<8) return;
+        if(Math.abs(x)<=Math.abs(y)*1.2){ axis='none'; return; }
+        axis='x';
+      }
+      if(e.cancelable) e.preventDefault();
+      dx=x; put(dx,false);
+    },{passive:false});
+    root.addEventListener('touchend',function(){
+      if(axis!=='x'){ axis='none'; return; }
+      axis='none';
+      if(Math.abs(dx)<55){ put(0,true); return; }
+      var n=dx<0?1:-1;
+      moveMonth(n);
+      if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+      put(n*110,false); var w=wk(); if(w) void w.offsetWidth; put(0,true);
+    },{passive:true});
+    root.addEventListener('touchcancel',function(){ if(axis==='x') put(0,true); axis='none'; },{passive:true});
+  }
   function bind(){
+    bindSwipe();
     root.addEventListener('click',function(ev){
       var t=ev.target;
       var chip=t.closest('.sccChip'); if(chip){ st.lv=chip.getAttribute('data-lv'); if(st.sch && schools[st.sch] && st.lv!=='all' && schools[st.sch].lv!==st.lv) st.sch=''; render(); return; }
-      if(t.closest('.sccPv')){ st.m--; if(st.m<0){st.m=11;st.y--;} clampSel(); render(); return; }
-      if(t.closest('.sccNx')){ st.m++; if(st.m>11){st.m=0;st.y++;} clampSel(); render(); return; }
+      if(t.closest('.sccPv')){ moveMonth(-1); return; }
+      if(t.closest('.sccNx')){ moveMonth(1); return; }
       var w=t.closest('.sccWknd'); if(w){ st.sel=w.getAttribute('data-w'); render(); scrollToDay(); return; }
       var c=t.closest('.sccC[data-d]'); if(c){ st.sel=c.getAttribute('data-d'); render(); scrollToDay(); return; }
     });
