@@ -859,7 +859,7 @@
         <a class="tile" href="https://vision153.notion.site/_250601-2026eda158ae8095999ac133933fd32a?pvs=4" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="ic no"><i class="ti ti-news"></i></div><div class="nm">온라인 주보</div><div class="ds">이번 주 예배 순서와 광고</div></a>
         <div class="tile" onclick="open_('https://www.instagram.com/stgc153')"><div class="ic ig"><i class="ti ti-brand-instagram"></i></div><div class="nm">인스타그램</div><div class="ds">@stgc153 소식과 사진</div></div>
         <div class="tile" onclick="open_('https://band.us/n/acaebbS821711')"><div class="ic bd"><i class="ti ti-users-group"></i></div><div class="nm">중고등부 밴드</div><div class="ds">공지·소통 커뮤니티</div></div>
-        <div class="tile" onclick="go('attend')"><div class="ic" style="background:#ffe5e5;color:#ef4444"><i class="ti ti-calendar-check"></i></div><div class="nm">출석체크 도장깨기</div><div class="ds">매일 출석하고 도장 받기</div></div>
+        <div class="tile" id="homeBibleTile" onclick="go('bible')"><div style="display:flex;justify-content:space-between;align-items:center"><div class="ic" style="background:#fde4e7;color:#c92f47"><i class="ti ti-rubber-stamp"></i></div><span id="homeBibleBadge" style="background:#c92f47;color:#fff;font-size:11.5px;font-weight:800;border-radius:999px;padding:5px 10px;white-space:nowrap">1/4 시작</span></div><div class="nm">하루 한 장 성경읽기</div><div class="ds" id="homeBibleDs">마태복음 1장부터 시작</div></div>
       </div>
       <div class="tile tileRow" id="calTile" style="margin-top:12px" onclick="go('calendar')">
         <div class="ic" style="background:#e4f0ff;color:#2f80ed;font-size:22px"><i class="ti ti-calendar-month"></i></div>
@@ -970,6 +970,7 @@
     </section>
 
     <section class="screen" id="s-attend">
+      <div class="dlBack" onclick="go('archive')"><i class="ti ti-arrow-left"></i> 아카이브</div>
       <div class="sec-t">출석체크 · 도장깨기</div>
       <div class="attTop">
         <div style="min-width:0"><div class="attName" id="attName">이름 등록하기</div><div class="attSub">출석 화면을 캡처해 선생님께 인증하세요</div></div>
@@ -1243,7 +1244,7 @@
     </section>
 
     <section class="screen" id="s-bible">
-      <div class="dlBack" onclick="go('archive')" style="margin-bottom:12px"><i class="ti ti-arrow-left"></i> 아카이브</div>
+      <div class="dlBack" id="brBack" onclick="go('home')" style="margin-bottom:12px"><i class="ti ti-arrow-left"></i> <span>홈</span></div>
       <div id="brRoot"></div>
     </section>
 
@@ -1256,11 +1257,11 @@
     <section class="screen" id="s-archive">
       <div class="sec-t">아카이브</div>
       <div class="archiveEmpty" id="archiveEmpty">보관된 항목이 없습니다.</div>
-      <!-- 2027 신약 도장판: 사용자가 공개를 지시하면 홈 카드로 옮긴다(자동 공개 없음) -->
-      <div class="tile tileRow" id="arcBible" onclick="go('bible')">
-        <div class="ic" style="background:#fde4e7;color:#dc3f55"><i class="ti ti-rubber-stamp"></i></div>
-        <div style="flex:1;min-width:0"><div class="nm">2027 신약 도장판</div><div class="ds">하루 한 장 성경읽기 · 1/4(월) 시작</div></div>
-        <span class="archiveBadge" style="background:#fde4e7;color:#a3263a">예정</span>
+      <!-- 출석체크 도장깨기: 홈 자리를 「하루 한 장 성경읽기」에 내주고 여기로(전도사님 지시 12/31). 기능·자동 출석은 그대로 -->
+      <div class="tile tileRow" id="arcAtt" onclick="go('attend')">
+        <div class="ic" style="background:#ffe5e5;color:#ef4444"><i class="ti ti-calendar-check"></i></div>
+        <div style="flex:1;min-width:0"><div class="nm">출석체크 도장깨기</div><div class="ds">매일 출석하고 도장 받기</div></div>
+        <span class="archiveBadge">보관</span>
       </div>
       <!-- 회칙 2차 개정: 2026-12-27부터 홈에서 내리고 여기에 노출(__applyRuleGate) -->
       <div class="tile tileRow" id="arcRule" onclick="go('rule')" style="display:none">
@@ -2499,6 +2500,9 @@ const CONTACT_API="https://script.google.com/macros/s/AKfycbwvVVB1-rTMOs7ZfICmjh
    헤더의 버전 칩은 맨 앞 항목에서 자동으로 가져온다. */
 (function(){
   const RELEASES=[
+    {v:'v42',d:'2026/12/31',t:'하루 한 장 성경읽기',
+      f:['1월 4일(월)부터 평일마다 신약을 하루 한 장씩 읽고 도장을 찍을 수 있습니다','홈의 「하루 한 장 성경읽기」에서 읽을 범위를 달력으로 보고, 읽은 장수를 확인할 수 있습니다','로그인하면 휴대폰을 바꿔도 도장이 그대로 남습니다'],
+      i:['출석체크 도장깨기는 아카이브로 옮겼습니다'],x:[]},
     {v:'v41',d:'2026/12/31',t:'학사일정 달력 넘기기',
       f:[],
       i:['학사일정에서 달력을 왼쪽으로 밀면 다음 달, 오른쪽으로 밀면 이전 달로 넘어갑니다'],x:[]},
@@ -2828,7 +2832,7 @@ const CONTACT_API="https://script.google.com/macros/s/AKfycbwvVVB1-rTMOs7ZfICmjh
   const wpb=document.querySelector('#wpBack span'); if(wpb) wpb.textContent = window.__wpHome ? '홈' : '아카이브';
   /* 아카이브 빈 상태: 표시 중인 아카이브 항목이 하나도 없을 때만 노출 */
   const arcEmpty=document.getElementById('archiveEmpty');
-  const anyArc = !!document.getElementById('arcBible') || (arcCamp && arcCamp.style.display!=='none') || (arcSurvey && arcSurvey.style.display!=='none') || (arcPray && arcPray.style.display!=='none') || (arcThanks && arcThanks.style.display!=='none') || (arcGrade && arcGrade.style.display!=='none') || (arcMin && arcMin.style.display!=='none') || (arcDn && arcDn.style.display!=='none');
+  const anyArc = !!document.getElementById('arcAtt') || (arcCamp && arcCamp.style.display!=='none') || (arcSurvey && arcSurvey.style.display!=='none') || (arcPray && arcPray.style.display!=='none') || (arcThanks && arcThanks.style.display!=='none') || (arcGrade && arcGrade.style.display!=='none') || (arcMin && arcMin.style.display!=='none') || (arcDn && arcDn.style.display!=='none');
   if(arcEmpty) arcEmpty.style.display = anyArc ? 'none' : '';
 })();
 
@@ -2895,7 +2899,7 @@ const CONTACT_API="https://script.google.com/macros/s/AKfycbwvVVB1-rTMOs7ZfICmjh
   /* 자동 최신화 설정 — 목록에 일부러 넣지 않을 라우트 */
   const SKIP={deeplink:1,survey:1};
   /* 자동 추가될 때 쓸 한글 이름 (없으면 라우트 키를 그대로 표시) */
-  const AUTO_NAMES={bible:'2027 신약 도장판',backup:'앱 데이터 백업 · 복원',grade:'신급 교육 신청',ministry:'2027 사역 신청',daniel:'2026 다니엘기도회',survey:'2026 여름 수련회 설문',rule:'중고등부 회칙 2차 개정',calendar:'학사일정'};
+  const AUTO_NAMES={bible:'하루 한 장 성경읽기',backup:'앱 데이터 백업 · 복원',grade:'신급 교육 신청',ministry:'2027 사역 신청',daniel:'2026 다니엘기도회',survey:'2026 여름 수련회 설문',rule:'중고등부 회칙 2차 개정',calendar:'학사일정'};
 
   function fallback(text){ try{ const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity=0; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }catch(e){} }
   function makeRow(name,key){
@@ -4077,7 +4081,7 @@ if('serviceWorker' in navigator){
 /* ===== 하위 화면: 뒤로가기 / 왼쪽 끝 스와이프 → 상위 화면 ===== */
 (function(){
   const main=document.querySelector('main'); if(!main)return;
-  const PARENT={camp:'archive',pray:'archive',thanks:'archive',survey:'archive',get grade(){return window.__gradeHome?'home':'archive';},ministry:(window.__ministryHome?'home':'archive'),daniel:(window.__dnHome?'home':'archive'),deeplink:'archive',notice:'archive',backup:'archive',cp:'more',plan:'more',enroll:'more',contact:'more',attend:'home',release:'home',rule:'archive',wpray:(window.__wpHome?'home':'archive')};
+  const PARENT={camp:'archive',pray:'archive',thanks:'archive',survey:'archive',get grade(){return window.__gradeHome?'home':'archive';},ministry:(window.__ministryHome?'home':'archive'),daniel:(window.__dnHome?'home':'archive'),deeplink:'archive',notice:'archive',backup:'archive',cp:'more',plan:'more',enroll:'more',contact:'more',attend:'archive',release:'home',rule:'archive',bible:'home',wpray:(window.__wpHome?'home':'archive')};
   window.__parentOf=function(s){ return PARENT[s]||''; };
   let sx=0,sy=0,armed=false,cur='';
   main.addEventListener('touchstart',function(e){
@@ -4402,7 +4406,7 @@ function copyYears(){ var y=new Date().getFullYear(); return y>2026?'2026–'+y:
     lsSet(AK,null); lsSet(MK,null); lsSet(SK,null); me=null; firstNote=false; role=t?'t':'s';
     panelClose(); refreshAll();
   }
-  function refreshAll(){ window.__ruleRk=!!(me&&me.rk); if(window.__applyRuleGate) window.__applyRuleGate(); accRender(); homeBadge(); attHint(); fillLoginName(); if(onScreen()) paint(); if(panelOpen) panelRender(); if(document.querySelector('#s-cp.on')&&window.__renderCp) window.__renderCp(); if(document.querySelector('#s-bible.on')&&window.__renderBible) window.__renderBible(); if(window.__wpRefresh) window.__wpRefresh(); }
+  function refreshAll(){ window.__ruleRk=!!(me&&me.rk); if(window.__applyRuleGate) window.__applyRuleGate(); accRender(); homeBadge(); attHint(); fillLoginName(); if(onScreen()) paint(); if(panelOpen) panelRender(); if(document.querySelector('#s-cp.on')&&window.__renderCp) window.__renderCp(); if(document.querySelector('#s-bible.on')&&window.__renderBible) window.__renderBible(); if(window.__wpRefresh) window.__wpRefresh(); if(window.__brRefresh) window.__brRefresh(); }
   /* 로그인하면 사역 신청·컴패션 답장의 빈 이름 칸을 로그인 이름으로 채움(고칠 수 있음) */
   function fillLoginName(){
     const n=window.__dnUser();
@@ -5089,7 +5093,7 @@ button.brTd{cursor:pointer}
 @media (prefers-reduced-motion:reduce){#s-bible *{animation:none!important;transition:none!important}}
 </style>
 <script>
-/* 2027 신약 하루 한 장 도장판: 평일 1/4 마태 1장 ~ 12/31 계 22장(260장). 토·주일은 범위 미정(사용자 지시 대기). 공개 전까지 아카이브에만 노출 */
+/* 2027 신약 하루 한 장 도장판: 평일 1/4 마태 1장 ~ 12/31 계 22장(260장). 주일은 읽기 없음, 토요일은 범위 미정(사용자 지시 대기). 12/31부터 홈에 공개(출석체크 도장깨기 자리, 전도사님 지시) */
 (function(){
   var R=document.getElementById('brRoot'); if(!R) return;
   var NT=[['마태복음',28,'마'],['마가복음',16,'막'],['누가복음',24,'눅'],['요한복음',21,'요'],['사도행전',28,'행'],['로마서',16,'롬'],['고린도전서',16,'고전'],['고린도후서',13,'고후'],['갈라디아서',6,'갈'],['에베소서',6,'엡'],['빌립보서',4,'빌'],['골로새서',4,'골'],['데살로니가전서',5,'살전'],['데살로니가후서',3,'살후'],['디모데전서',6,'딤전'],['디모데후서',4,'딤후'],['디도서',3,'딛'],['빌레몬서',1,'몬'],['히브리서',13,'히'],['야고보서',5,'약'],['베드로전서',5,'벧전'],['베드로후서',3,'벧후'],['요한일서',5,'요일'],['요한이서',1,'요이'],['요한삼서',1,'요삼'],['유다서',1,'유'],['요한계시록',22,'계']];
@@ -5146,6 +5150,7 @@ button.brTd{cursor:pointer}
       a[u]=nw; put(KEY,a);
       if(who===u){ var same=Object.keys(nw).join()===Object.keys(done).join(); done=nw; sync='ok'; if(Object.keys(c).length) qt=setTimeout(push,900); if(onS()){ if(same) note(); else draw(); } }
     } else if(who===u){ sync='fail'; if(onS()) note(); }
+    brTick();
     if(who&&who!==u) push();
   }
   function onS(){ return !!document.querySelector('#s-bible.on'); }
@@ -5161,11 +5166,11 @@ button.brTd{cursor:pointer}
     var tot=cnt(1,TOTAL),tn=same?ch(NOW.getMonth(),NOW.getDate()):0,days=new Date(Y,m+1,0).getDate(),f=new Date(Y,m,1).getDay(),h='',i,d,list=[],late=[];
     for(d=1;d<=days;d++) if(ch(m,d)) list.push(ch(m,d));
     Object.keys(map).forEach(function(q){ var x=q.split('-'); if(new Date(Y,+x[0],+x[1])<t0&&!done[map[q]]) late.push(map[q]); });
-    h+='<div class="brHero">'+ART+'<div class="w">'+(who?esc(who)+'의 신약 도장판':'2027 신약 도장판')+'</div><div class="c"><b>'+tot+'</b><span>장 읽었어요</span></div><div class="s">'+(tot<TOTAL?'완독까지 '+(TOTAL-tot)+'장':'신약 260장 완독!')+'</div>';
+    h+='<div class="brHero">'+ART+'<div class="w">'+(who?esc(who)+'의 하루 한 장 성경읽기':'하루 한 장 성경읽기')+'</div><div class="c"><b>'+tot+'</b><span>장 읽었어요</span></div><div class="s">'+(tot<TOTAL?'완독까지 '+(TOTAL-tot)+'장':'신약 260장 완독!')+'</div>';
     var s1='',s2='',q=1; G.forEach(function(g,gi){ var t=0; B.forEach(function(b){ if(b.g===gi) t+=b.c; }); var w='style="flex:'+Math.max(t,26)+'"'; s1+='<div '+w+'><i style="width:'+(cnt(q,t)/t*100)+'%"></i></div>'; s2+='<div '+w+'>'+g[0]+'</div>'; q+=t; });
     h+='<div class="brSeg">'+s1+'</div><div class="brSegL">'+s2+'</div>';
     if(tn) h+='<button class="brTd'+(pop[tn]?' pop':'')+'" data-n="'+tn+'" aria-pressed="'+!!done[tn]+'">'+seal(tn,1)+'<span class="x"><small>오늘의 말씀</small>'+ref(tn)+'</span><span class="g'+(done[tn]?' ok':'')+'">'+(done[tn]?'찍었어요':'도장 찍기')+'</span></button>';
-    else h+='<div class="brTd"><span class="x" style="padding:3px 4px">'+(t0<START?'<small>1월 4일(월)에 시작해요</small>마태복음 1장부터 하루 한 장':same?'<small>토요일 · 주일</small>읽을 범위는 아직 정해지지 않았어요':'<small>2027년 신약 읽기</small>한 해 동안 수고했어요')+'</span></div>';
+    else h+='<div class="brTd"><span class="x" style="padding:3px 4px">'+(t0<START?'<small>1월 4일(월)에 시작해요</small>마태복음 1장부터 하루 한 장':same?(NOW.getDay()?'<small>토요일</small>읽을 범위는 아직 정해지지 않았어요':'<small>주일</small>오늘은 읽기가 없는 날이에요'):'<small>2027년 신약 읽기</small>한 해 동안 수고했어요')+'</span></div>';
     if(!who) h+='<div class="brLogin"><span>로그인하면 이름이 표시되고, 폰을 바꿔도 도장이 남아요</span><button data-in>로그인</button></div>';
     h+='</div>';
     h+='<div class="brBoard"><div class="brNav"><button data-m="-1" aria-label="이전 달"'+(m?'':' disabled')+'>‹</button><div class="m"><b>'+(m+1)+'월</b><span>'+cnt(list[0],list.length)+' / '+list.length+'장</span></div><button data-m="1" aria-label="다음 달"'+(m<11?'':' disabled')+'>›</button></div>';
@@ -5174,7 +5179,7 @@ button.brTd{cursor:pointer}
       for(i=0;i<7;i++){ d=st+i; if(d<1||d>days){ row+='<div></div>'; continue; }
         var n=ch(m,d),wk=i===0?' su':i===6?' sa':'',t=(same&&m===NOW.getMonth()&&d===NOW.getDate());
         if(n){ a++; if(done[n]) y++; row+='<button class="brC'+(t?' today':'')+(pop[n]?' pop':'')+'" data-n="'+n+'" aria-pressed="'+!!done[n]+'" aria-label="'+(m+1)+'월 '+d+'일 '+ref(n)+'"><span class="d">'+d+'</span>'+seal(n,t)+'</button>'; }
-        else row+='<div class="brC'+wk+'"><span class="d">'+d+'</span><span class="brS non">'+(new Date(Y,m,d)<START?'':'미정')+'</span></div>'; }
+        else row+='<div class="brC'+wk+'"><span class="d">'+d+'</span><span class="brS non">'+(i===0||new Date(Y,m,d)<START?'':'미정')+'</span></div>'; }
       h+='<div class="brW'+(a&&a===y?' all':'')+'">'+row+'</div>'; }
     h+='<div class="brHelp">칸을 누르면 도장이 찍히고, 다시 누르면 지워져요. 지난 날도, 미리 읽은 날도 찍을 수 있어요. 한 주를 다 읽으면 그 줄이 노랗게 빛나요.</div></div>';
     if(late.length) h+='<div class="brLate"><span>어제까지 <b>'+late.length+'장</b>이 비어 있어요</span><button data-late>한꺼번에 찍기</button></div>';
@@ -5194,10 +5199,22 @@ button.brTd{cursor:pointer}
   }
   /* 화면에 들어올 때·로그인/로그아웃 때 다시 그림 */
   window.__renderBible=function(){ var b=who; load(); if(b!==who){ hide(); sync=''; } draw(); push(); };
+  /* 홈 카드 문구: 오늘 읽을 장·읽은 장수. 켜 둔 채 날짜가 바뀌어도 맞게 30초마다 확인 */
+  function el(i){ return document.getElementById(i); }
+  function brTick(){
+    var t=new Date();
+    var u=(window.__dnUser&&window.__dnUser())||'', o=rd(KEY)[u]||{}, c=Object.keys(o).length, n=t.getFullYear()===Y?ch(t.getMonth(),t.getDate()):0;
+    el('homeBibleDs').textContent=n?(o[n]?'오늘 완료 · ':'오늘은 ')+ref(n):t<START?'마태복음 1장부터 시작':'신약 읽고 도장 찍기';
+    el('homeBibleBadge').textContent=t<START&&!c?'1/4 시작':c+'/'+TOTAL+'장';
+  }
+  /* 로그인/로그아웃 뒤: 이 폰에 그 사람 사본이 없으면 한 번 받아 옴 */
+  window.__brRefresh=function(){ brTick(); var u=(window.__dnUser&&window.__dnUser())||''; if(u&&!rd(QKEY)[u]&&!onS()){ load(); push(); } };
+  setInterval(brTick,30000);
   window.addEventListener('online',function(){ if(onS()) push(); });
-  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&onS()) window.__renderBible(); else if(document.visibilityState==='hidden'&&who&&Object.keys(rd(QKEY)[who]||{}).length) push(); });
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') brTick(); if(document.visibilityState==='visible'&&onS()) window.__renderBible(); else if(document.visibilityState==='hidden'&&who&&Object.keys(rd(QKEY)[who]||{}).length) push(); });
   var _aa=afterActivate;
-  afterActivate=function(s){ _aa(s); if(s==='bible'){ m=null; window.__renderBible(); } else hide(); };
+  afterActivate=function(s){ _aa(s); if(s==='bible'){ m=null; window.__renderBible(); } else { hide(); brTick(); } };
+  window.__brRefresh();
   if(document.querySelector('#s-bible.on')) window.__renderBible();
 })();
 </script>
