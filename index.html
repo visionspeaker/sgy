@@ -927,6 +927,12 @@
         <i class="ti ti-external-link" style="color:var(--tx3);font-size:18px"></i>
       </div>
 
+      <div class="tile tileRow" id="moreDeeplink" onclick="go('deeplink')" style="margin-top:10px">
+        <div class="ic" style="background:#e7f0ff;color:#2f6fed"><i class="ti ti-link"></i></div>
+        <div style="flex:1;min-width:0"><div class="nm">딥링크 모음</div><div class="ds">메뉴별 바로가기 주소 복사</div></div>
+        <i class="ti ti-chevron-right" style="color:var(--tx3);font-size:20px"></i>
+      </div>
+
       <div class="hint" style="margin-top:24px">송탄영광교회 중고등부 공식 앱 · SGY 2.0<br>#송탄영광교회 #중고등부 #평택 #송탄</div>
     </section>
 
@@ -1310,12 +1316,7 @@
         <div style="flex:1;min-width:0"><div class="nm">수련회 종료 감사 7일 기도</div><div class="ds" id="arcThanksDs">7/31(목) 오전 8시 오픈 예정</div></div>
         <span class="archiveBadge" id="arcThanksBadge" style="background:#fbeccb;color:#a07a2e">예정</span>
       </div>
-      <div class="tile tileRow" id="arcDeeplink" onclick="go('deeplink')" style="margin-top:14px">
-        <div class="ic" style="background:#e7f0ff;color:#2f6fed"><i class="ti ti-link"></i></div>
-        <div style="flex:1;min-width:0"><div class="nm">딥링크 모음</div><div class="ds">메뉴별 바로가기 주소 복사</div></div>
-        <i class="ti ti-chevron-right" style="color:var(--tx3);font-size:20px"></i>
-      </div>
-      <div class="tile tileRow" id="arcNotice" onclick="go('notice')">
+      <div class="tile tileRow" id="arcNotice" style="margin-top:14px" onclick="go('notice')">
         <div class="ic" style="background:#e4f0ff;color:#2f80ed"><i class="ti ti-speakerphone"></i></div>
         <div style="flex:1;min-width:0"><div class="nm">공지사항</div><div class="ds">중고등부 소식·알림</div></div>
         <i class="ti ti-chevron-right" style="color:var(--tx3);font-size:20px"></i>
@@ -1328,7 +1329,7 @@
     </section>
 
     <section class="screen" id="s-deeplink">
-      <div class="dlBack" onclick="go('archive')"><i class="ti ti-arrow-left"></i> 아카이브</div>
+      <div class="dlBack" onclick="go('more')"><i class="ti ti-arrow-left"></i> 더보기</div>
       <div class="sec-t">딥링크 모음</div>
       <div class="dlIntro">복사 버튼을 눌러 카톡·문자로 공유하세요. 링크를 열면 해당 메뉴가 바로 나타납니다.</div>
       <div id="dlList"></div>
@@ -2502,7 +2503,7 @@ const CONTACT_API="https://script.google.com/macros/s/AKfycbwvVVB1-rTMOs7ZfICmjh
   const RELEASES=[
     {v:'v42',d:'2026/12/31',t:'하루 한 장 성경읽기',
       f:['1월 4일(월)부터 평일마다 신약을 하루 한 장씩 읽고 도장을 찍을 수 있습니다','홈의 「하루 한 장 성경읽기」에서 읽을 범위를 달력으로 보고, 읽은 장수를 확인할 수 있습니다','로그인하면 휴대폰을 바꿔도 도장이 그대로 남습니다'],
-      i:['출석체크 도장깨기는 아카이브로 옮겼습니다'],x:[]},
+      i:['출석체크 도장깨기는 아카이브로, 딥링크 모음은 더보기 맨 아래로 옮겼습니다'],x:[]},
     {v:'v41',d:'2026/12/31',t:'학사일정 달력 넘기기',
       f:[],
       i:['학사일정에서 달력을 왼쪽으로 밀면 다음 달, 오른쪽으로 밀면 이전 달로 넘어갑니다'],x:[]},
@@ -4081,7 +4082,7 @@ if('serviceWorker' in navigator){
 /* ===== 하위 화면: 뒤로가기 / 왼쪽 끝 스와이프 → 상위 화면 ===== */
 (function(){
   const main=document.querySelector('main'); if(!main)return;
-  const PARENT={camp:'archive',pray:'archive',thanks:'archive',survey:'archive',get grade(){return window.__gradeHome?'home':'archive';},ministry:(window.__ministryHome?'home':'archive'),daniel:(window.__dnHome?'home':'archive'),deeplink:'archive',notice:'archive',backup:'archive',cp:'more',plan:'more',enroll:'more',contact:'more',attend:'archive',release:'home',rule:'archive',bible:'home',wpray:(window.__wpHome?'home':'archive')};
+  const PARENT={camp:'archive',pray:'archive',thanks:'archive',survey:'archive',get grade(){return window.__gradeHome?'home':'archive';},ministry:(window.__ministryHome?'home':'archive'),daniel:(window.__dnHome?'home':'archive'),deeplink:'more',notice:'archive',backup:'archive',cp:'more',plan:'more',enroll:'more',contact:'more',attend:'archive',release:'home',rule:'archive',bible:'home',wpray:(window.__wpHome?'home':'archive')};
   window.__parentOf=function(s){ return PARENT[s]||''; };
   let sx=0,sy=0,armed=false,cur='';
   main.addEventListener('touchstart',function(e){
