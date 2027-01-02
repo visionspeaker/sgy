@@ -2716,7 +2716,8 @@ const CONTACT_API="https://script.google.com/macros/s/AKfycbwvVVB1-rTMOs7ZfICmjh
   }
   render();
   /* 컴패션 '새 편지' 홈 카드: 서버가 알려준 날짜(cpUntil)까지만 노출, 지나면 사라짐(아카이브 없음) */
-  function cpHome(until){ var el=document.getElementById('homeCpTile'); if(!el) return; var u=until?new Date(until):null; el.style.display=(u&&!isNaN(u)&&new Date()<u)?'':'none'; }
+  var CP_OFF=new Date('2027-01-03T00:00:00+09:00');   /* 이 시각 전에 끝나는 편지 카드는 미리 내림(전도사님 지시 1/2). 다음 새 편지는 기한이 뒤라 그대로 나타남 */
+  function cpHome(until){ var el=document.getElementById('homeCpTile'); if(!el) return; var u=until?new Date(until):null; el.style.display=(u&&!isNaN(u)&&new Date()<u&&u>CP_OFF)?'':'none'; }
   try{ cpHome(localStorage.getItem('sgy_cp_until')||''); }catch(e){}
   /* 이전에 받아둔 일정이 있으면 바로 표시(깜빡임 방지), 없으면 비워둔 채 기다린다 */
   var cached=readCache();
